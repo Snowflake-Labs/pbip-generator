@@ -1,0 +1,5 @@
+database TPCH_ORDER_REVENUE_MODEL
+	id: SemanticModel
+	compatibilityLevel: 1702
+	compatibilityMode: powerBI
+

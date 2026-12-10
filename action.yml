@@ -1,0 +1,296 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+name: pbipgen
+description: >
+  Generate Power BI projects from Snowflake semantic views (or validate captured views and OSSIE
+  files offline), post the change as a PR comment, and report PBIGEN diagnostics to code scanning.
+branding:
+  icon: bar-chart-2
+  color: blue
+
+# Every input reaches the shell through `env:`, never through `${{ }}` inside a script, so a
+# view name or path cannot inject shell.
+inputs:
+  semantic-views:
+    description: "Semantic views to generate, one DB.SCHEMA.VIEW per line. Needs Snowflake auth."
+    default: ""
+  fixtures:
+    description: >
+      Captured DESCRIBE fixtures (.json) or OSSIE files (.yaml/.yml) to validate offline, one per
+      line. No Snowflake connection is opened for these.
+    default: ""
+  config:
+    description: "A pbipgen.yml overlay, applied to every view and fixture."
+    default: ""
+  output-dir:
+    description: "Where generated projects live, one subdirectory per view. Commit it."
+    default: pbip
+  storage-mode:
+    description: "import, directQuery, dual or composite."
+    default: directQuery
+  warehouse:
+    description: "The warehouse the generated model's connection uses. Required with semantic-views."
+    default: ""
+  merge:
+    description: >
+      "true" regenerates into an existing project with --merge-into, keeping objects pbipgen did
+      not write; "false" writes a fresh one.
+    default: "true"
+  fail-on:
+    description: "error, warning, or none: the lowest diagnostic severity that fails the step."
+    default: error
+  sarif:
+    description: '"true" uploads diagnostics to GitHub code scanning (needs security-events: write).'
+    default: "true"
+  sarif-anchor:
+    description: "The repository file SARIF results are attached to (default: config, else action)."
+    default: ""
+  comment:
+    description: '"true" posts `pbipgen diff` on the pull request (needs pull-requests: write).'
+    default: "true"
+  snowflake-account:
+    description: "Account identifier, for key-pair auth."
+    default: ""
+  snowflake-user:
+    description: "User, for key-pair auth."
+    default: ""
+  snowflake-private-key:
+    description: "PEM private key, for key-pair auth. Pass a secret; it is written 0600 to RUNNER_TEMP."
+    default: ""
+  snowflake-role:
+    description: "Role for DESCRIBE SEMANTIC VIEW."
+    default: ""
+  snowflake-connections-toml:
+    description: >
+      A complete connections.toml with a [pbipgen] connection, for any other authenticator the
+      Snowflake connector supports. Overrides the key-pair inputs.
+    default: ""
+  publish:
+    description: >
+      "true" publishes each generated view's semantic model to the Fabric workspace with
+      `pbipgen publish`. Skipped on pull requests. Commit `.pbipgen/published.json` afterwards.
+    default: "false"
+  workspace:
+    description: "The Fabric workspace to publish to. Required with publish."
+    default: ""
+  refresh:
+    description: '"true" refreshes each published model and waits for it (Import and Dual models).'
+    default: "false"
+  fabric-tenant-id:
+    description: "Entra tenant of the service principal that publishes."
+    default: ""
+  fabric-client-id:
+    description: "The service principal's application (client) id."
+    default: ""
+  fabric-client-secret:
+    description: "The service principal's secret. Pass a secret; pbipgen redacts it from output."
+    default: ""
+  python-version:
+    description: "Python used to run pbipgen."
+    default: "3.12"
+
+outputs:
+  diff:
+    description: "The `pbipgen diff` text for every generated view (empty when nothing changed)."
+    value: ${{ steps.generate.outputs.diff }}
+  sarif-file:
+    description: "Path of the combined SARIF document."
+    value: ${{ steps.report.outputs.sarif-file }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    # The action's own checkout, so the pbipgen version is the action ref you pinned.
+    - name: install pbipgen
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        python -m venv "$RUNNER_TEMP/pbipgen-venv"
+        "$RUNNER_TEMP/pbipgen-venv/bin/pip" install --quiet "${ACTION_PATH}[snowflake]"
+        echo "$RUNNER_TEMP/pbipgen-venv/bin" >> "$GITHUB_PATH"
+        mkdir -p "$RUNNER_TEMP/pbipgen-sarif"
+
+    - name: snowflake connection
+      if: inputs.semantic-views != ''
+      shell: bash
+      env:
+        ACCOUNT: ${{ inputs.snowflake-account }}
+        SF_USER: ${{ inputs.snowflake-user }}
+        PRIVATE_KEY: ${{ inputs.snowflake-private-key }}
+        ROLE: ${{ inputs.snowflake-role }}
+        WAREHOUSE: ${{ inputs.warehouse }}
+        CONNECTIONS_TOML: ${{ inputs.snowflake-connections-toml }}
+      run: |
+        home="$RUNNER_TEMP/pbipgen-snowflake"
+        mkdir -p "$home" && chmod 700 "$home"
+        umask 077
+        if [ -n "$CONNECTIONS_TOML" ]; then
+          printf '%s\n' "$CONNECTIONS_TOML" > "$home/connections.toml"
+        else
+          if [ -z "$ACCOUNT" ] || [ -z "$SF_USER" ] || [ -z "$PRIVATE_KEY" ]; then
+            echo "::error::semantic-views needs snowflake-account, snowflake-user and snowflake-private-key, or snowflake-connections-toml"
+            exit 1
+          fi
+          printf '%s\n' "$PRIVATE_KEY" > "$home/key.p8"
+          python - "$home" <<'PY'
+        import json, os, sys
+        home = sys.argv[1]
+        fields = {
+            "account": os.environ["ACCOUNT"], "user": os.environ["SF_USER"],
+            "authenticator": "SNOWFLAKE_JWT", "private_key_file": f"{home}/key.p8",
+            "role": os.environ.get("ROLE", ""), "warehouse": os.environ.get("WAREHOUSE", ""),
+        }
+        # json.dumps quotes a value as a valid TOML basic string.
+        lines = ["[pbipgen]"] + [f"{k} = {json.dumps(v)}" for k, v in fields.items() if v]
+        with open(f"{home}/connections.toml", "w", encoding="utf-8") as handle:
+            handle.write("\n".join(lines) + "\n")
+        PY
+        fi
+        echo "SNOWFLAKE_HOME=$home" >> "$GITHUB_ENV"
+
+    - name: validate fixtures
+      if: inputs.fixtures != ''
+      shell: bash
+      env:
+        FIXTURES: ${{ inputs.fixtures }}
+        CONFIG: ${{ inputs.config }}
+        ANCHOR: ${{ inputs.sarif-anchor }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        status=0; i=0
+        while IFS= read -r fixture; do
+          [ -z "$fixture" ] && continue
+          i=$((i + 1))
+          args=(validate "$fixture" --diagnostics-format sarif
+                --diagnostics-output "$RUNNER_TEMP/pbipgen-sarif/fixture-$i.sarif")
+          [ -n "$CONFIG" ] && args+=(--config "$CONFIG")
+          [ -n "$ANCHOR" ] && args+=(--diagnostics-anchor "$ANCHOR")
+          [ "$FAIL_ON" != none ] && args+=(--fail-on "$FAIL_ON")
+          pbipgen "${args[@]}" || status=1
+        done <<< "$FIXTURES"
+        exit $status
+
+    - name: generate
+      id: generate
+      if: inputs.semantic-views != ''
+      shell: bash
+      env:
+        VIEWS: ${{ inputs.semantic-views }}
+        CONFIG: ${{ inputs.config }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+        MODE: ${{ inputs.storage-mode }}
+        WAREHOUSE: ${{ inputs.warehouse }}
+        MERGE: ${{ inputs.merge }}
+        ANCHOR: ${{ inputs.sarif-anchor }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        if [ -z "$WAREHOUSE" ]; then echo "::error::semantic-views needs warehouse"; exit 1; fi
+        status=0; i=0; : > "$RUNNER_TEMP/pbipgen-diff.txt"
+        while IFS= read -r view; do
+          [ -z "$view" ] && continue
+          i=$((i + 1))
+          target="$OUTPUT_DIR/${view##*.}"
+          before="$RUNNER_TEMP/pbipgen-before/$i"
+          mkdir -p "$before"
+          [ -d "$target" ] && cp -R "$target/." "$before/"
+          args=(generate "$view" --connection pbipgen --warehouse "$WAREHOUSE" --mode "$MODE"
+                --diagnostics-format sarif
+                --diagnostics-output "$RUNNER_TEMP/pbipgen-sarif/view-$i.sarif")
+          if [ "$MERGE" = true ] && [ -d "$target" ]; then
+            args+=(--merge-into "$target")
+          else
+            args+=(--output-dir "$target")
+          fi
+          [ -n "$CONFIG" ] && args+=(--config "$CONFIG")
+          [ -n "$ANCHOR" ] && args+=(--diagnostics-anchor "$ANCHOR")
+          [ "$FAIL_ON" != none ] && args+=(--fail-on "$FAIL_ON")
+          code=0; pbipgen "${args[@]}" > /dev/null || code=$?
+          if [ "$code" -ge 2 ] || { [ "$code" -eq 1 ] && [ "$FAIL_ON" != none ]; }; then status=1; fi
+          # 1 is "written, but with diagnostics at the fail-on level": still worth a diff.
+          # 2 and up wrote nothing.
+          [ "$code" -ge 2 ] && continue
+          if ! pbipgen diff "$before" "$target" > "$RUNNER_TEMP/pbipgen-view.diff"; then
+            { echo "### \`$view\`"; echo '```'; cat "$RUNNER_TEMP/pbipgen-view.diff"; echo '```'; } \
+              >> "$RUNNER_TEMP/pbipgen-diff.txt"
+          fi
+        done <<< "$VIEWS"
+        {
+          echo "diff<<PBIPGEN_EOF"
+          cat "$RUNNER_TEMP/pbipgen-diff.txt"
+          echo "PBIPGEN_EOF"
+        } >> "$GITHUB_OUTPUT"
+        exit $status
+
+    - name: publish
+      if: inputs.publish == 'true' && inputs.semantic-views != '' && github.event_name != 'pull_request'
+      shell: bash
+      env:
+        VIEWS: ${{ inputs.semantic-views }}
+        OUTPUT_DIR: ${{ inputs.output-dir }}
+        WORKSPACE: ${{ inputs.workspace }}
+        REFRESH: ${{ inputs.refresh }}
+        PBIPGEN_PBI_TENANT_ID: ${{ inputs.fabric-tenant-id }}
+        PBIPGEN_PBI_CLIENT_ID: ${{ inputs.fabric-client-id }}
+        PBIPGEN_PBI_CLIENT_SECRET: ${{ inputs.fabric-client-secret }}
+      run: |
+        if [ -z "$WORKSPACE" ]; then echo "::error::publish needs workspace"; exit 1; fi
+        status=0
+        while IFS= read -r view; do
+          [ -z "$view" ] && continue
+          args=(publish "$OUTPUT_DIR/${view##*.}" --workspace "$WORKSPACE")
+          [ "$REFRESH" = true ] && args+=(--refresh)
+          pbipgen "${args[@]}" || status=1
+        done <<< "$VIEWS"
+        exit $status
+
+    # Runs even when a step above failed: the diagnostics are why it failed.
+    - name: combine SARIF
+      id: report
+      if: always() && inputs.sarif == 'true'
+      shell: bash
+      run: |
+        out="$RUNNER_TEMP/pbipgen.sarif"
+        python - "$RUNNER_TEMP/pbipgen-sarif" "$out" <<'PY'
+        import json, pathlib, sys
+        docs = [json.loads(p.read_text()) for p in sorted(pathlib.Path(sys.argv[1]).glob("*.sarif"))]
+        if docs:
+            # One run: code scanning refuses two runs of one tool in one upload.
+            combined = docs[0]
+            combined["runs"][0]["results"] = [r for d in docs for r in d["runs"][0]["results"]]
+            pathlib.Path(sys.argv[2]).write_text(json.dumps(combined, indent=2, sort_keys=True))
+        PY
+        if [ -f "$out" ]; then echo "sarif-file=$out" >> "$GITHUB_OUTPUT"; fi
+
+    - name: upload SARIF
+      if: always() && steps.report.outputs.sarif-file != ''
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ steps.report.outputs.sarif-file }}
+        category: pbipgen
+
+    - name: PR comment
+      if: always() && inputs.comment == 'true' && github.event_name == 'pull_request' && steps.generate.outputs.diff != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        body="$RUNNER_TEMP/pbipgen-comment.md"
+        { echo "<!-- pbipgen-diff -->"; echo "## pbipgen: generated model changes"; echo
+          # GitHub refuses a comment over 65536 characters; the full diff is the `diff` output.
+          head -c 60000 "$RUNNER_TEMP/pbipgen-diff.txt"
+          [ "$(wc -c < "$RUNNER_TEMP/pbipgen-diff.txt")" -gt 60000 ] && printf '\n```\n\n(truncated)\n'
+          true; } > "$body"
+        # Edit the action's earlier comment if there is one, so a PR keeps a single comment.
+        id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+             --jq '.[] | select(.body | startswith("<!-- pbipgen-diff -->")) | .id' | tail -n 1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$body" > /dev/null
+        else
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$body"
+        fi

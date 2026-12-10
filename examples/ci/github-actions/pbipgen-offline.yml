@@ -1,0 +1,32 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copy to .github/workflows/. No Snowflake credentials: validates committed DESCRIBE captures
+# (`tools/capture_corpus.py`'s JSON) and OSSIE semantic-model files, and reports the diagnostics
+# to code scanning. Useful for a repository that authors OSSIE YAML, or for forks that cannot see
+# your secrets.
+name: pbipgen-offline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Snowflake-Labs/pbip-generator@v2.0.0
+        with:
+          fixtures: |
+            models/orders.ossie.yaml
+            captures/revenue_sv.json
+          config: pbipgen.yml
+          fail-on: warning
+          comment: "false"

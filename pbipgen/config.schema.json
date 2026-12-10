@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pbipgen overlay (pbipgen.yml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version"
+  ],
+  "properties": {
+    "version": {
+      "description": "Overlay format version.",
+      "const": 1
+    },
+    "storage": {
+      "description": "Per-table storage mode, overriding the model-wide --mode.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tables": {
+          "description": "Table name or glob -> storage mode.",
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "import",
+              "directQuery",
+              "dual"
+            ]
+          }
+        },
+        "allow_limited_relationships": {
+          "description": "Accept a relationship between an Import and a DirectQuery table (a limited relationship): PBIGEN085 becomes a warning.",
+          "type": "boolean"
+        }
+      }
+    },
+    "display_folders": {
+      "description": "Where measures and columns appear in the field list.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "description": "by-kind (default) groups generated measures; none disables it.",
+          "enum": [
+            "by-kind",
+            "none"
+          ]
+        },
+        "measures": {
+          "description": "Measure pattern -> folder. Keys are object patterns: TABLE.NAME, or a bare NAME matching in any table; globs allowed, case-insensitive, first match wins.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "columns": {
+          "description": "Column pattern -> folder. Keys are object patterns: TABLE.NAME, or a bare NAME matching in any table; globs allowed, case-insensitive, first match wins.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "hierarchies": {
+      "description": "Explicit drill paths over columns on one table, top level first.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "table",
+          "name",
+          "levels"
+        ],
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "formats": {
+      "description": "Measure or column pattern -> format string. Keys are object patterns: TABLE.NAME, or a bare NAME matching in any table; globs allowed, case-insensitive, first match wins.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "currency": {
+      "description": "Currency format for measures whose name contains one of the tokens.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "tokens"
+      ],
+      "properties": {
+        "code": {
+          "description": "ISO 4217 code.",
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "role_playing": {
+      "description": "Dimensions a fact table joins more than once.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "duplicate": {
+          "description": "Table names or globs: give each further role of these dimensions its own copy with an active relationship (PBIGEN044), instead of one table with inactive relationships for USERELATIONSHIP (PBIGEN043).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "measures": {
+      "description": "Per-measure placement, keyed by the metric's name (case-insensitive).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "home_table": {
+            "description": "Table the measure is placed on, overriding inference (PBIGEN011).",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "relationships": {
+      "description": "Per-relationship choices, keyed by the source relationship name or FROM_TABLE_FROM_COLUMN_TO_TABLE (case-insensitive).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "description": "true makes this the active path between its two tables (the others become inactive, PBIGEN043); false deactivates it.",
+            "type": "boolean"
+          },
+          "cardinality": {
+            "description": "many makes the to-side many (a many-to-many relationship); one keeps the inferred many-to-one.",
+            "enum": [
+              "one",
+              "many"
+            ]
+          }
+        }
+      }
+    },
+    "types": {
+      "description": "TABLE.COLUMN -> Snowflake data type, for columns whose type the source did not report (PBIGEN049, PBIGEN101).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "tables": {
+      "description": "Per-table facts the source did not declare, keyed by table name (case-insensitive).",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "primary_key": {
+            "description": "The table's primary key columns (PBIGEN040).",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "merge": {
+      "description": "Policy for regenerating into an existing project.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "keep_orphans": {
+          "type": "boolean"
+        },
+        "respect_edits": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,490 @@
+{
+  "source_fqn": "TEST_SEMANTIC_VIEWS.SEMANTIC_VIEW_TESTS.FULL_ORDER_CHAIN",
+  "scrubbed": false,
+  "row_count": 69,
+  "rows": [
+    {
+      "object_kind": null,
+      "object_name": null,
+      "parent_entity": null,
+      "property": "COMMENT",
+      "property_value": "Deep 5-level chain: LINEITEM->ORDERS->CUSTOMER->NATION->REGION"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "CUSTOMER_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_DATABASE_NAME",
+      "property_value": "TEST_SEMANTIC_VIEWS"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "CUSTOMER_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_SCHEMA_NAME",
+      "property_value": "TPCH_RICH"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "CUSTOMER_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_NAME",
+      "property_value": "CUSTOMER"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "CUSTOMER_DIM",
+      "parent_entity": null,
+      "property": "PRIMARY_KEY",
+      "property_value": "[\"C_CUSTKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "CUSTOMER_TO_NATION",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "TABLE",
+      "property_value": "CUSTOMER_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "CUSTOMER_TO_NATION",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "REF_TABLE",
+      "property_value": "NATION_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "CUSTOMER_TO_NATION",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "FOREIGN_KEY",
+      "property_value": "[\"C_NATIONKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "CUSTOMER_TO_NATION",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "REF_KEY",
+      "property_value": "[\"N_NATIONKEY\"]"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "C_NAME",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "TABLE",
+      "property_value": "CUSTOMER_DIM"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "C_NAME",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "EXPRESSION",
+      "property_value": "customer_dim.c_name"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "C_NAME",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "DATA_TYPE",
+      "property_value": "VARCHAR(25)"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "C_NAME",
+      "parent_entity": "CUSTOMER_DIM",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "LINEITEM_FACT",
+      "parent_entity": null,
+      "property": "BASE_TABLE_DATABASE_NAME",
+      "property_value": "TEST_SEMANTIC_VIEWS"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "LINEITEM_FACT",
+      "parent_entity": null,
+      "property": "BASE_TABLE_SCHEMA_NAME",
+      "property_value": "TPCH_RICH"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "LINEITEM_FACT",
+      "parent_entity": null,
+      "property": "BASE_TABLE_NAME",
+      "property_value": "LINEITEM"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "LINEITEM_FACT",
+      "parent_entity": null,
+      "property": "PRIMARY_KEY",
+      "property_value": "[\"L_ORDERKEY\",\"L_LINENUMBER\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "LINEITEM_TO_ORDERS",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "TABLE",
+      "property_value": "LINEITEM_FACT"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "LINEITEM_TO_ORDERS",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "REF_TABLE",
+      "property_value": "ORDERS_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "LINEITEM_TO_ORDERS",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "FOREIGN_KEY",
+      "property_value": "[\"L_ORDERKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "LINEITEM_TO_ORDERS",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "REF_KEY",
+      "property_value": "[\"O_ORDERKEY\"]"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "LINE_ITEM_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "TABLE",
+      "property_value": "LINEITEM_FACT"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "LINE_ITEM_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "EXPRESSION",
+      "property_value": "COUNT(lineitem_fact.l_orderkey)"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "LINE_ITEM_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "DATA_TYPE",
+      "property_value": "NUMBER(18,0)"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "LINE_ITEM_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "L_SHIPMODE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "TABLE",
+      "property_value": "LINEITEM_FACT"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "L_SHIPMODE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "EXPRESSION",
+      "property_value": "lineitem_fact.l_shipmode"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "L_SHIPMODE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "DATA_TYPE",
+      "property_value": "VARCHAR(10)"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "L_SHIPMODE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "ORDER_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "TABLE",
+      "property_value": "LINEITEM_FACT"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "ORDER_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "EXPRESSION",
+      "property_value": "COUNT(DISTINCT lineitem_fact.l_orderkey)"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "ORDER_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "DATA_TYPE",
+      "property_value": "NUMBER(18,0)"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "ORDER_COUNT",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "TOTAL_REVENUE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "TABLE",
+      "property_value": "LINEITEM_FACT"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "TOTAL_REVENUE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "EXPRESSION",
+      "property_value": "SUM(lineitem_fact.l_extendedprice)"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "TOTAL_REVENUE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "DATA_TYPE",
+      "property_value": "NUMBER(24,2)"
+    },
+    {
+      "object_kind": "METRIC",
+      "object_name": "TOTAL_REVENUE",
+      "parent_entity": "LINEITEM_FACT",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "NATION_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_DATABASE_NAME",
+      "property_value": "TEST_SEMANTIC_VIEWS"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "NATION_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_SCHEMA_NAME",
+      "property_value": "TPCH_RICH"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "NATION_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_NAME",
+      "property_value": "NATION"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "NATION_DIM",
+      "parent_entity": null,
+      "property": "PRIMARY_KEY",
+      "property_value": "[\"N_NATIONKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "NATION_TO_REGION",
+      "parent_entity": "NATION_DIM",
+      "property": "TABLE",
+      "property_value": "NATION_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "NATION_TO_REGION",
+      "parent_entity": "NATION_DIM",
+      "property": "REF_TABLE",
+      "property_value": "REGION_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "NATION_TO_REGION",
+      "parent_entity": "NATION_DIM",
+      "property": "FOREIGN_KEY",
+      "property_value": "[\"N_REGIONKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "NATION_TO_REGION",
+      "parent_entity": "NATION_DIM",
+      "property": "REF_KEY",
+      "property_value": "[\"R_REGIONKEY\"]"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "N_NAME",
+      "parent_entity": "NATION_DIM",
+      "property": "TABLE",
+      "property_value": "NATION_DIM"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "N_NAME",
+      "parent_entity": "NATION_DIM",
+      "property": "EXPRESSION",
+      "property_value": "nation_dim.n_name"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "N_NAME",
+      "parent_entity": "NATION_DIM",
+      "property": "DATA_TYPE",
+      "property_value": "VARCHAR(25)"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "N_NAME",
+      "parent_entity": "NATION_DIM",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "ORDERS_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_DATABASE_NAME",
+      "property_value": "TEST_SEMANTIC_VIEWS"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "ORDERS_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_SCHEMA_NAME",
+      "property_value": "TPCH_RICH"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "ORDERS_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_NAME",
+      "property_value": "ORDERS"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "ORDERS_DIM",
+      "parent_entity": null,
+      "property": "PRIMARY_KEY",
+      "property_value": "[\"O_ORDERKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "ORDERS_TO_CUSTOMER",
+      "parent_entity": "ORDERS_DIM",
+      "property": "TABLE",
+      "property_value": "ORDERS_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "ORDERS_TO_CUSTOMER",
+      "parent_entity": "ORDERS_DIM",
+      "property": "REF_TABLE",
+      "property_value": "CUSTOMER_DIM"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "ORDERS_TO_CUSTOMER",
+      "parent_entity": "ORDERS_DIM",
+      "property": "FOREIGN_KEY",
+      "property_value": "[\"O_CUSTKEY\"]"
+    },
+    {
+      "object_kind": "RELATIONSHIP",
+      "object_name": "ORDERS_TO_CUSTOMER",
+      "parent_entity": "ORDERS_DIM",
+      "property": "REF_KEY",
+      "property_value": "[\"C_CUSTKEY\"]"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "O_ORDERDATE",
+      "parent_entity": "ORDERS_DIM",
+      "property": "TABLE",
+      "property_value": "ORDERS_DIM"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "O_ORDERDATE",
+      "parent_entity": "ORDERS_DIM",
+      "property": "EXPRESSION",
+      "property_value": "orders_dim.o_orderdate"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "O_ORDERDATE",
+      "parent_entity": "ORDERS_DIM",
+      "property": "DATA_TYPE",
+      "property_value": "DATE"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "O_ORDERDATE",
+      "parent_entity": "ORDERS_DIM",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "REGION_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_DATABASE_NAME",
+      "property_value": "TEST_SEMANTIC_VIEWS"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "REGION_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_SCHEMA_NAME",
+      "property_value": "TPCH_RICH"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "REGION_DIM",
+      "parent_entity": null,
+      "property": "BASE_TABLE_NAME",
+      "property_value": "REGION"
+    },
+    {
+      "object_kind": "TABLE",
+      "object_name": "REGION_DIM",
+      "parent_entity": null,
+      "property": "PRIMARY_KEY",
+      "property_value": "[\"R_REGIONKEY\"]"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "R_NAME",
+      "parent_entity": "REGION_DIM",
+      "property": "TABLE",
+      "property_value": "REGION_DIM"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "R_NAME",
+      "parent_entity": "REGION_DIM",
+      "property": "EXPRESSION",
+      "property_value": "region_dim.r_name"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "R_NAME",
+      "parent_entity": "REGION_DIM",
+      "property": "DATA_TYPE",
+      "property_value": "VARCHAR(25)"
+    },
+    {
+      "object_kind": "DIMENSION",
+      "object_name": "R_NAME",
+      "parent_entity": "REGION_DIM",
+      "property": "ACCESS_MODIFIER",
+      "property_value": "PUBLIC"
+    }
+  ]
+}

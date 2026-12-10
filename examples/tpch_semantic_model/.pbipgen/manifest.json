@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "objects": {
+    "TPCH_ORDER_REVENUE_MODEL.SemanticModel/definition/database.tmdl": {
+      "database TPCH_ORDER_REVENUE_MODEL": "a6bce2118d480ce3"
+    },
+    "TPCH_ORDER_REVENUE_MODEL.SemanticModel/definition/model.tmdl": {
+      "model Model": "8dba7753918c5f7b",
+      "ref table LINEITEM": "8402fc31500c0413",
+      "ref table ORDERS": "cc723c55fb7af3c7"
+    },
+    "TPCH_ORDER_REVENUE_MODEL.SemanticModel/definition/relationships.tmdl": {
+      "relationship 897e65e6-4614-562c-9589-b7a82816e313": "149e6184b67922f2"
+    },
+    "TPCH_ORDER_REVENUE_MODEL.SemanticModel/definition/tables/LINEITEM.tmdl": {
+      "column L_DISCOUNT": "61d1dd7677ef008c",
+      "column L_EXTENDEDPRICE": "e85aa0900c4a15a4",
+      "column L_LINENUMBER": "5607eb669ec166f3",
+      "column L_ORDERKEY": "84316530caaf0579",
+      "column L_QUANTITY": "90c6be84d9171964",
+      "column L_RETURNFLAG": "479d332069282927",
+      "column L_SHIPDATE": "2c56ff9eb4e29f28",
+      "column L_SHIPMODE": "cc1cab61ad6f487c",
+      "column _PBI_EXPR_c4da6797adb5": "bb6b32e1e0e1a813",
+      "measure DISCOUNT_RATE_PCT": "741fcaa25be76649",
+      "measure GROSS_REVENUE": "dc09ff680fe3b8b0",
+      "measure TOTAL_REVENUE": "56854a3b0beeb531",
+      "partition LINEITEM": "f85629dbeb2f49e9",
+      "table LINEITEM": "9795a262ceeaa863"
+    },
+    "TPCH_ORDER_REVENUE_MODEL.SemanticModel/definition/tables/ORDERS.tmdl": {
+      "column O_ORDERDATE": "0687dfd94df90934",
+      "column O_ORDERKEY": "53433c7a21ae8fd4",
+      "column O_ORDERSTATUS": "2b28f2514aedb9b7",
+      "partition ORDERS": "e131b3f652b84dc8",
+      "table ORDERS": "c187d3a948916dbb"
+    }
+  }
+}

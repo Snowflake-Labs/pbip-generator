@@ -1,0 +1,3 @@
+relationship 897e65e6-4614-562c-9589-b7a82816e313
+	fromColumn: LINEITEM.L_ORDERKEY
+	toColumn: ORDERS.O_ORDERKEY

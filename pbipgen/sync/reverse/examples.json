@@ -1,0 +1,818 @@
+[
+ {
+  "id": "avg_case_else_zero",
+  "kind": "metric",
+  "sql": "AVG(CASE WHEN orders.region = 'West' THEN orders.sales_amount ELSE 0 END)",
+  "dax": "AVERAGEX('ORDERS', IF(EXACT('ORDERS'[REGION], \"West\"), 'ORDERS'[SALES_AMOUNT], 0))"
+ },
+ {
+  "id": "avg_case_filtered",
+  "kind": "metric",
+  "sql": "AVG(CASE WHEN orders.region = 'West' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(AVERAGE('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "avg_of_expression_becomes_averagex",
+  "kind": "metric",
+  "sql": "AVG(orders.sales_amount - orders.discount_amount)",
+  "dax": "AVERAGEX('ORDERS', 'ORDERS'[SALES_AMOUNT] - 'ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "avg_qualified",
+  "kind": "metric",
+  "sql": "AVG(orders.profit_amount)",
+  "dax": "AVERAGE('ORDERS'[PROFIT_AMOUNT])"
+ },
+ {
+  "id": "bare_division_still_becomes_divide",
+  "kind": "metric",
+  "sql": "SUM(orders.profit_amount) / SUM(orders.sales_amount)",
+  "dax": "DIVIDE(SUM('ORDERS'[PROFIT_AMOUNT]), SUM('ORDERS'[SALES_AMOUNT]))"
+ },
+ {
+  "id": "case_filtered_count",
+  "kind": "metric",
+  "sql": "COUNT(CASE WHEN orders.is_returned = 'Y' THEN orders.row_count ELSE NULL END)",
+  "dax": "CALCULATE(COUNTA('ORDERS'[ROW_COUNT]), KEEPFILTERS(EXACT('ORDERS'[IS_RETURNED], \"Y\")))"
+ },
+ {
+  "id": "case_filtered_sum",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.category = 'Furniture' THEN orders.sales_amount ELSE 0 END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT('ORDERS'[CATEGORY], \"Furniture\")))"
+ },
+ {
+  "id": "case_numeric_predicate",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.quantity > 10 THEN orders.sales_amount ELSE 0 END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS('ORDERS'[QUANTITY] > 10))"
+ },
+ {
+  "id": "cast_is_transparent",
+  "kind": "metric",
+  "sql": "CAST(SUM(orders.quantity) AS NUMBER(38,2))",
+  "dax": "SUM('ORDERS'[QUANTITY])"
+ },
+ {
+  "id": "chained_subtraction",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount) - SUM(orders.discount_amount) - SUM(orders.profit_amount)",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT]) - SUM('ORDERS'[DISCOUNT_AMOUNT]) - SUM('ORDERS'[PROFIT_AMOUNT])"
+ },
+ {
+  "id": "coalesce_three_arguments",
+  "kind": "metric",
+  "sql": "COALESCE(SUM(orders.quantity), SUM(orders.row_count), 0)",
+  "dax": "COALESCE(SUM('ORDERS'[QUANTITY]), SUM('ORDERS'[ROW_COUNT]), 0)"
+ },
+ {
+  "id": "coalesce_zero_unwrapped",
+  "kind": "metric",
+  "sql": "COALESCE(SUM(orders.sales_amount), 0)",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT]) + 0"
+ },
+ {
+  "id": "compare_with_null_never_true",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.region = NULL)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(ISBLANK('ORDERS'[REGION])), KEEPFILTERS(NOT ISBLANK('ORDERS'[REGION])))"
+ },
+ {
+  "id": "count_case_column",
+  "kind": "metric",
+  "sql": "COUNT(CASE WHEN orders.region = 'West' THEN orders.customer_id END)",
+  "dax": "CALCULATE(COUNTA('ORDERS'[CUSTOMER_ID]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "count_case_else_zero",
+  "kind": "metric",
+  "sql": "COUNT(CASE WHEN orders.region = 'West' THEN 1 ELSE 0 END)",
+  "dax": "COUNTX('ORDERS', IF(EXACT('ORDERS'[REGION], \"West\"), 1, 0))"
+ },
+ {
+  "id": "count_case_literal",
+  "kind": "metric",
+  "sql": "COUNT(CASE WHEN orders.region = 'West' THEN 1 END)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "count_column",
+  "kind": "metric",
+  "sql": "COUNT(orders.row_count)",
+  "dax": "COUNTA('ORDERS'[ROW_COUNT])"
+ },
+ {
+  "id": "count_distinct",
+  "kind": "metric",
+  "sql": "COUNT(DISTINCT orders.customer_id)",
+  "dax": "DISTINCTCOUNTNOBLANK('ORDERS'[CUSTOMER_ID])"
+ },
+ {
+  "id": "count_distinct_case",
+  "kind": "metric",
+  "sql": "COUNT(DISTINCT CASE WHEN orders.region = 'West' THEN orders.customer_id END)",
+  "dax": "CALCULATE(DISTINCTCOUNTNOBLANK('ORDERS'[CUSTOMER_ID]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "count_distinct_other_table",
+  "kind": "metric",
+  "sql": "COUNT(DISTINCT returns.order_id)",
+  "dax": "DISTINCTCOUNTNOBLANK('RETURNS'[ORDER_ID])"
+ },
+ {
+  "id": "count_distinct_two_columns",
+  "kind": "metric",
+  "sql": "COUNT(DISTINCT orders.customer_id, orders.region)",
+  "dax": "COUNTROWS(FILTER(SUMMARIZE('ORDERS', 'ORDERS'[CUSTOMER_ID], 'ORDERS'[REGION]), NOT ISBLANK('ORDERS'[CUSTOMER_ID]) && NOT ISBLANK('ORDERS'[REGION])))"
+ },
+ {
+  "id": "count_if",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.sales_amount > 100)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS('ORDERS'[SALES_AMOUNT] > 100))"
+ },
+ {
+  "id": "count_if_conjunction",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.region = 'West' AND orders.quantity >= 2)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")), KEEPFILTERS('ORDERS'[QUANTITY] >= 2))"
+ },
+ {
+  "id": "count_of_expression_countx",
+  "kind": "metric",
+  "sql": "COUNT(orders.sales_amount - orders.discount_amount)",
+  "dax": "COUNTX('ORDERS', 'ORDERS'[SALES_AMOUNT] - 'ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "count_star",
+  "kind": "metric",
+  "sql": "COUNT(*)",
+  "dax": "COUNTROWS('ORDERS')"
+ },
+ {
+  "id": "derived_discount_impact",
+  "kind": "derived",
+  "sql": "(orders.total_discount / NULLIF(orders.total_profit, 0)) * 100",
+  "dax": "100 * DIVIDE([TOTAL_DISCOUNT], [TOTAL_PROFIT])"
+ },
+ {
+  "id": "derived_per_customer",
+  "kind": "derived",
+  "sql": "orders.total_sales / NULLIF(orders.unique_customers, 0)",
+  "dax": "DIVIDE([TOTAL_SALES], [UNIQUE_CUSTOMERS])"
+ },
+ {
+  "id": "derived_per_unit",
+  "kind": "derived",
+  "sql": "orders.total_profit / NULLIF(orders.total_quantity, 0)",
+  "dax": "DIVIDE([TOTAL_PROFIT], [TOTAL_QUANTITY])"
+ },
+ {
+  "id": "derived_percentage",
+  "kind": "derived",
+  "sql": "(orders.total_profit / NULLIF(orders.total_sales, 0)) * 100",
+  "dax": "100 * DIVIDE([TOTAL_PROFIT], [TOTAL_SALES])"
+ },
+ {
+  "id": "derived_percentage_unparenthesised",
+  "kind": "derived",
+  "sql": "(orders.total_profit + orders.total_discount) / NULLIF(orders.total_sales, 0) * 100",
+  "dax": "100 * DIVIDE([TOTAL_DISCOUNT] + [TOTAL_PROFIT], [TOTAL_SALES])"
+ },
+ {
+  "id": "derived_ratio",
+  "kind": "derived",
+  "sql": "orders.total_sales / NULLIF(orders.sales_count, 0)",
+  "dax": "DIVIDE([TOTAL_SALES], [SALES_COUNT])"
+ },
+ {
+  "id": "derived_subtraction",
+  "kind": "derived",
+  "sql": "orders.total_sales - orders.total_discount",
+  "dax": "[TOTAL_SALES] - [TOTAL_DISCOUNT]"
+ },
+ {
+  "id": "div0_of_literals",
+  "kind": "metric",
+  "sql": "DIV0(1, SUM(orders.quantity))",
+  "dax": "IF(ISBLANK(SUM('ORDERS'[QUANTITY])), BLANK(), DIVIDE(1, SUM('ORDERS'[QUANTITY]), 0))"
+ },
+ {
+  "id": "div0_of_sums",
+  "kind": "metric",
+  "sql": "DIV0(SUM(orders.profit_amount), SUM(orders.sales_amount))",
+  "dax": "IF(ISBLANK(SUM('ORDERS'[PROFIT_AMOUNT])) || ISBLANK(SUM('ORDERS'[SALES_AMOUNT])), BLANK(), DIVIDE(SUM('ORDERS'[PROFIT_AMOUNT]), SUM('ORDERS'[SALES_AMOUNT]), 0))"
+ },
+ {
+  "id": "div0null_of_compound_numerator",
+  "kind": "metric",
+  "sql": "DIV0NULL(SUM(orders.sales_amount) + SUM(orders.profit_amount), SUM(orders.quantity))",
+  "dax": "IF(ISBLANK(SUM('ORDERS'[PROFIT_AMOUNT]) + SUM('ORDERS'[SALES_AMOUNT])), BLANK(), DIVIDE(SUM('ORDERS'[PROFIT_AMOUNT]) + SUM('ORDERS'[SALES_AMOUNT]), SUM('ORDERS'[QUANTITY]), 0))"
+ },
+ {
+  "id": "div0null_of_sums",
+  "kind": "metric",
+  "sql": "DIV0NULL(SUM(orders.profit_amount), SUM(orders.sales_amount))",
+  "dax": "IF(ISBLANK(SUM('ORDERS'[PROFIT_AMOUNT])), BLANK(), DIVIDE(SUM('ORDERS'[PROFIT_AMOUNT]), SUM('ORDERS'[SALES_AMOUNT]), 0))"
+ },
+ {
+  "id": "filter_between",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.quantity BETWEEN 2 AND 5 THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS('ORDERS'[QUANTITY] >= 2), KEEPFILTERS(NOT ISBLANK('ORDERS'[QUANTITY])), KEEPFILTERS('ORDERS'[QUANTITY] <= 5))"
+ },
+ {
+  "id": "filter_boolean_column",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.is_returned)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS('ORDERS'[IS_RETURNED] = TRUE()))"
+ },
+ {
+  "id": "filter_boolean_literal",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.is_returned = TRUE)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS('ORDERS'[IS_RETURNED] = TRUE()))"
+ },
+ {
+  "id": "filter_column_to_column",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.profit_amount > orders.discount_amount)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[PROFIT_AMOUNT])), KEEPFILTERS(NOT ISBLANK('ORDERS'[DISCOUNT_AMOUNT])), KEEPFILTERS('ORDERS'[PROFIT_AMOUNT] > 'ORDERS'[DISCOUNT_AMOUNT]))"
+ },
+ {
+  "id": "filter_cross_table_conjunction",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.region = 'West' AND people.person = 'Ann')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")), KEEPFILTERS(EXACT('PEOPLE'[PERSON], \"Ann\")))"
+ },
+ {
+  "id": "filter_date_cast_literal",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.order_date >= '2024-01-01'::DATE)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS('ORDERS'[ORDER_DATE] >= DATE(2024, 1, 1)))"
+ },
+ {
+  "id": "filter_date_literal",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.order_date >= DATE '2024-01-01')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS('ORDERS'[ORDER_DATE] >= DATE(2024, 1, 1)))"
+ },
+ {
+  "id": "filter_ilike_prefix",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.category ILIKE 'tech%' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(LEFT('ORDERS'[CATEGORY], 4) = \"tech\"))"
+ },
+ {
+  "id": "filter_in_list",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.region IN ('West', 'East') THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\") || EXACT('ORDERS'[REGION], \"East\")))"
+ },
+ {
+  "id": "filter_is_not_null",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.region IS NOT NULL)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[REGION])))"
+ },
+ {
+  "id": "filter_is_null",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.region IS NULL)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(ISBLANK('ORDERS'[REGION])))"
+ },
+ {
+  "id": "filter_less_than_guards_blank",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.quantity < 10)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[QUANTITY])), KEEPFILTERS('ORDERS'[QUANTITY] < 10))"
+ },
+ {
+  "id": "filter_like_prefix",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.category LIKE 'Tech%' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT(LEFT('ORDERS'[CATEGORY], 4), \"Tech\")))"
+ },
+ {
+  "id": "filter_like_without_wildcard",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.category LIKE 'Tech')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(EXACT('ORDERS'[CATEGORY], \"Tech\")))"
+ },
+ {
+  "id": "filter_literal_on_left",
+  "kind": "metric",
+  "sql": "COUNT_IF(10 > orders.quantity)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[QUANTITY])), KEEPFILTERS('ORDERS'[QUANTITY] < 10))"
+ },
+ {
+  "id": "filter_negative_literal",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.profit_amount > -5)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[PROFIT_AMOUNT])), KEEPFILTERS('ORDERS'[PROFIT_AMOUNT] > -5))"
+ },
+ {
+  "id": "filter_nested_or_and",
+  "kind": "metric",
+  "sql": "COUNT_IF((orders.region = 'West' OR orders.region = 'East') AND orders.quantity >= 2)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\") || EXACT('ORDERS'[REGION], \"East\")), KEEPFILTERS('ORDERS'[QUANTITY] >= 2))"
+ },
+ {
+  "id": "filter_not",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN NOT (orders.region = 'West') THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(NOT ISBLANK('ORDERS'[REGION])), KEEPFILTERS(NOT EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "filter_not_boolean_column",
+  "kind": "metric",
+  "sql": "COUNT_IF(NOT orders.is_returned)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[IS_RETURNED])), KEEPFILTERS('ORDERS'[IS_RETURNED] = FALSE()))"
+ },
+ {
+  "id": "filter_not_conjunction_de_morgan",
+  "kind": "metric",
+  "sql": "COUNT_IF(NOT (orders.region = 'West' AND orders.quantity >= 2))",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS((NOT ISBLANK('ORDERS'[REGION]) && NOT EXACT('ORDERS'[REGION], \"West\")) || (NOT ISBLANK('ORDERS'[QUANTITY]) && 'ORDERS'[QUANTITY] < 2)))"
+ },
+ {
+  "id": "filter_not_in_guards_blank",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.region NOT IN ('West', 'East') THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(NOT ISBLANK('ORDERS'[REGION])), KEEPFILTERS(NOT EXACT('ORDERS'[REGION], \"West\")), KEEPFILTERS(NOT EXACT('ORDERS'[REGION], \"East\")))"
+ },
+ {
+  "id": "filter_not_like_prefix",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.category NOT LIKE 'Tech%')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[CATEGORY])), KEEPFILTERS(NOT EXACT(LEFT('ORDERS'[CATEGORY], 4), \"Tech\")))"
+ },
+ {
+  "id": "filter_or",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.region = 'West' OR orders.category = 'Tech' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\") || EXACT('ORDERS'[CATEGORY], \"Tech\")))"
+ },
+ {
+  "id": "filtered_stddev",
+  "kind": "metric",
+  "sql": "STDDEV(CASE WHEN orders.region = 'West' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(IF(COUNTA('ORDERS'[SALES_AMOUNT]) > 1, STDEV.S('ORDERS'[SALES_AMOUNT])), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "iff_else_zero",
+  "kind": "metric",
+  "sql": "SUM(IFF(orders.region = 'West', orders.sales_amount, 0))",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "iff_row_level",
+  "kind": "metric",
+  "sql": "SUM(IFF(orders.region = 'West', orders.sales_amount, orders.profit_amount))",
+  "dax": "SUMX('ORDERS', IF(EXACT('ORDERS'[REGION], \"West\"), 'ORDERS'[SALES_AMOUNT], 'ORDERS'[PROFIT_AMOUNT]))"
+ },
+ {
+  "id": "ifnull_nonzero_default",
+  "kind": "metric",
+  "sql": "IFNULL(SUM(orders.quantity), 1)",
+  "dax": "COALESCE(SUM('ORDERS'[QUANTITY]), 1)"
+ },
+ {
+  "id": "ilike_infix",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.category ILIKE '%ech%')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(CONTAINSSTRING('ORDERS'[CATEGORY], \"ech\")))"
+ },
+ {
+  "id": "like_infix",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.category LIKE '%ech%')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(CONTAINSSTRINGEXACT('ORDERS'[CATEGORY], \"ech\")))"
+ },
+ {
+  "id": "like_suffix",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.category LIKE '%ech')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(EXACT(RIGHT('ORDERS'[CATEGORY], 3), \"ech\")))"
+ },
+ {
+  "id": "max_agg",
+  "kind": "metric",
+  "sql": "MAX(orders.quantity)",
+  "dax": "MAX('ORDERS'[QUANTITY])"
+ },
+ {
+  "id": "max_of_expression_becomes_maxx",
+  "kind": "metric",
+  "sql": "MAX(orders.sales_amount - orders.discount_amount)",
+  "dax": "MAXX('ORDERS', 'ORDERS'[SALES_AMOUNT] - 'ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "median_column",
+  "kind": "metric",
+  "sql": "MEDIAN(orders.sales_amount)",
+  "dax": "MEDIAN('ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "median_expression",
+  "kind": "metric",
+  "sql": "MEDIAN(orders.sales_amount - orders.discount_amount)",
+  "dax": "MEDIANX('ORDERS', 'ORDERS'[SALES_AMOUNT] - 'ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "min_max",
+  "kind": "metric",
+  "sql": "MIN(orders.quantity)",
+  "dax": "MIN('ORDERS'[QUANTITY])"
+ },
+ {
+  "id": "multi_branch_case_switch",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN orders.quantity > 10 THEN orders.sales_amount WHEN orders.quantity > 5 THEN orders.profit_amount ELSE 0 END)",
+  "dax": "SUMX('ORDERS', SWITCH(TRUE(), 'ORDERS'[QUANTITY] > 10, 'ORDERS'[SALES_AMOUNT], 'ORDERS'[QUANTITY] > 5, 'ORDERS'[PROFIT_AMOUNT], 0))"
+ },
+ {
+  "id": "not_ilike_suffix",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.category NOT ILIKE '%ech')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(NOT ISBLANK('ORDERS'[CATEGORY])), KEEPFILTERS(RIGHT('ORDERS'[CATEGORY], 3) <> \"ech\"))"
+ },
+ {
+  "id": "nullif_divisor",
+  "kind": "metric",
+  "sql": "SUM(orders.profit_amount) / NULLIF(SUM(orders.sales_amount), 0)",
+  "dax": "DIVIDE(SUM('ORDERS'[PROFIT_AMOUNT]), SUM('ORDERS'[SALES_AMOUNT]))"
+ },
+ {
+  "id": "nullif_literal_bare",
+  "kind": "metric",
+  "sql": "NULLIF(SUM(orders.quantity), 0)",
+  "dax": "IF(SUM('ORDERS'[QUANTITY]) = 0, BLANK(), SUM('ORDERS'[QUANTITY]))"
+ },
+ {
+  "id": "percentile_cont_column",
+  "kind": "metric",
+  "sql": "PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY orders.sales_amount)",
+  "dax": "IF(COUNTA('ORDERS'[SALES_AMOUNT]) > 0, PERCENTILE.INC('ORDERS'[SALES_AMOUNT], 0.9))"
+ },
+ {
+  "id": "percentile_cont_descending",
+  "kind": "metric",
+  "sql": "PERCENTILE_CONT(0.9) WITHIN GROUP (ORDER BY orders.sales_amount DESC)",
+  "dax": "IF(COUNTA('ORDERS'[SALES_AMOUNT]) > 0, PERCENTILE.INC('ORDERS'[SALES_AMOUNT], 0.1))"
+ },
+ {
+  "id": "percentile_cont_expression",
+  "kind": "metric",
+  "sql": "PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY orders.sales_amount - orders.discount_amount)",
+  "dax": "IF(COUNTX('ORDERS', 'ORDERS'[SALES_AMOUNT] - 'ORDERS'[DISCOUNT_AMOUNT]) > 0, PERCENTILEX.INC('ORDERS', 'ORDERS'[SALES_AMOUNT] - 'ORDERS'[DISCOUNT_AMOUNT], 0.25))"
+ },
+ {
+  "id": "percentile_cont_filtered",
+  "kind": "metric",
+  "sql": "PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY CASE WHEN orders.region = 'West' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(IF(COUNTA('ORDERS'[SALES_AMOUNT]) > 0, PERCENTILE.INC('ORDERS'[SALES_AMOUNT], 0.5)), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "percentile_disc_column",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY orders.sales_amount)",
+  "dax": "MINX(FILTER(VALUES('ORDERS'[SALES_AMOUNT]), NOT ISBLANK('ORDERS'[SALES_AMOUNT]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[SALES_AMOUNT]) && 'ORDERS'[SALES_AMOUNT] <= EARLIER('ORDERS'[SALES_AMOUNT]))) * 2 >= COUNTA('ORDERS'[SALES_AMOUNT])), 'ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "percentile_disc_date",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(0.5) WITHIN GROUP (ORDER BY orders.order_date)",
+  "dax": "MINX(FILTER(VALUES('ORDERS'[ORDER_DATE]), NOT ISBLANK('ORDERS'[ORDER_DATE]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[ORDER_DATE]) && 'ORDERS'[ORDER_DATE] <= EARLIER('ORDERS'[ORDER_DATE]))) * 2 >= COUNTA('ORDERS'[ORDER_DATE])), 'ORDERS'[ORDER_DATE])"
+ },
+ {
+  "id": "percentile_disc_descending",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(0.25) WITHIN GROUP (ORDER BY orders.discount_amount DESC)",
+  "dax": "MAXX(FILTER(VALUES('ORDERS'[DISCOUNT_AMOUNT]), NOT ISBLANK('ORDERS'[DISCOUNT_AMOUNT]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[DISCOUNT_AMOUNT]) && 'ORDERS'[DISCOUNT_AMOUNT] >= EARLIER('ORDERS'[DISCOUNT_AMOUNT]))) * 4 >= COUNTA('ORDERS'[DISCOUNT_AMOUNT])), 'ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "percentile_disc_inexact_fraction",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(0.7) WITHIN GROUP (ORDER BY orders.quantity)",
+  "dax": "MINX(FILTER(VALUES('ORDERS'[QUANTITY]), NOT ISBLANK('ORDERS'[QUANTITY]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[QUANTITY]) && 'ORDERS'[QUANTITY] <= EARLIER('ORDERS'[QUANTITY]))) * 10 >= 7 * COUNTA('ORDERS'[QUANTITY])), 'ORDERS'[QUANTITY])"
+ },
+ {
+  "id": "percentile_disc_one",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(1) WITHIN GROUP (ORDER BY orders.sales_amount)",
+  "dax": "MINX(FILTER(VALUES('ORDERS'[SALES_AMOUNT]), NOT ISBLANK('ORDERS'[SALES_AMOUNT]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[SALES_AMOUNT]) && 'ORDERS'[SALES_AMOUNT] <= EARLIER('ORDERS'[SALES_AMOUNT]))) >= COUNTA('ORDERS'[SALES_AMOUNT])), 'ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "percentile_disc_ties",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(0.3) WITHIN GROUP (ORDER BY orders.discount_amount)",
+  "dax": "MINX(FILTER(VALUES('ORDERS'[DISCOUNT_AMOUNT]), NOT ISBLANK('ORDERS'[DISCOUNT_AMOUNT]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[DISCOUNT_AMOUNT]) && 'ORDERS'[DISCOUNT_AMOUNT] <= EARLIER('ORDERS'[DISCOUNT_AMOUNT]))) * 10 >= 3 * COUNTA('ORDERS'[DISCOUNT_AMOUNT])), 'ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "percentile_disc_zero",
+  "kind": "metric",
+  "sql": "PERCENTILE_DISC(0) WITHIN GROUP (ORDER BY orders.sales_amount)",
+  "dax": "MINX(FILTER(VALUES('ORDERS'[SALES_AMOUNT]), NOT ISBLANK('ORDERS'[SALES_AMOUNT]) && COUNTROWS(FILTER('ORDERS', NOT ISBLANK('ORDERS'[SALES_AMOUNT]) && 'ORDERS'[SALES_AMOUNT] <= EARLIER('ORDERS'[SALES_AMOUNT]))) >= 0 * COUNTA('ORDERS'[SALES_AMOUNT])), 'ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "related_disjunction_across_tables",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.region = 'West' OR people.person = 'Ann')",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS(FILTER('ORDERS', EXACT('ORDERS'[REGION], \"West\") || EXACT(RELATED('PEOPLE'[PERSON]), \"Ann\"))))"
+ },
+ {
+  "id": "related_iterated_expression",
+  "kind": "metric",
+  "sql": "SUM(orders.quantity * LENGTH(people.person))",
+  "dax": "SUMX('ORDERS', 'ORDERS'[QUANTITY] * IF(NOT ISBLANK(RELATED('PEOPLE'[PERSON])), LEN(RELATED('PEOPLE'[PERSON]))))"
+ },
+ {
+  "id": "related_row_level_case",
+  "kind": "metric",
+  "sql": "SUM(CASE WHEN people.person = 'Ann' THEN orders.sales_amount ELSE 1 END)",
+  "dax": "SUMX('ORDERS', IF(EXACT(RELATED('PEOPLE'[PERSON]), \"Ann\"), 'ORDERS'[SALES_AMOUNT], 1))"
+ },
+ {
+  "id": "scalar_abs_in_iterator",
+  "kind": "metric",
+  "sql": "SUM(ABS(orders.profit_amount))",
+  "dax": "SUMX('ORDERS', IF(NOT ISBLANK('ORDERS'[PROFIT_AMOUNT]), ABS('ORDERS'[PROFIT_AMOUNT])))"
+ },
+ {
+  "id": "scalar_datediff_day",
+  "kind": "metric",
+  "sql": "AVG(DATEDIFF(day, orders.order_date, '2025-01-01'::DATE))",
+  "dax": "AVERAGEX('ORDERS', IF(NOT ISBLANK('ORDERS'[ORDER_DATE]), DATEDIFF('ORDERS'[ORDER_DATE], DATE(2025, 1, 1), DAY)))"
+ },
+ {
+  "id": "scalar_round_literal_digits",
+  "kind": "metric",
+  "sql": "SUM(ROUND(orders.sales_amount, 1))",
+  "dax": "SUMX('ORDERS', IF(NOT ISBLANK('ORDERS'[SALES_AMOUNT]), ROUND('ORDERS'[SALES_AMOUNT], 1)))"
+ },
+ {
+  "id": "scalar_upper_length",
+  "kind": "metric",
+  "sql": "MAX(LENGTH(UPPER(orders.category)))",
+  "dax": "MAXX('ORDERS', IF(NOT ISBLANK('ORDERS'[CATEGORY]), LEN(UPPER('ORDERS'[CATEGORY]))))"
+ },
+ {
+  "id": "scalar_year",
+  "kind": "metric",
+  "sql": "MAX(YEAR(orders.order_date))",
+  "dax": "MAXX('ORDERS', IF(NOT ISBLANK('ORDERS'[ORDER_DATE]), YEAR('ORDERS'[ORDER_DATE])))"
+ },
+ {
+  "id": "simple_case",
+  "kind": "metric",
+  "sql": "SUM(CASE orders.region WHEN 'West' THEN orders.sales_amount END)",
+  "dax": "CALCULATE(SUM('ORDERS'[SALES_AMOUNT]), KEEPFILTERS(EXACT('ORDERS'[REGION], \"West\")))"
+ },
+ {
+  "id": "stddev_case_else_zero",
+  "kind": "metric",
+  "sql": "STDDEV(CASE WHEN orders.region = 'West' THEN orders.sales_amount ELSE 0 END)",
+  "dax": "IF(COUNTX('ORDERS', IF(EXACT('ORDERS'[REGION], \"West\"), 'ORDERS'[SALES_AMOUNT], 0)) > 1, STDEVX.S('ORDERS', IF(EXACT('ORDERS'[REGION], \"West\"), 'ORDERS'[SALES_AMOUNT], 0)))"
+ },
+ {
+  "id": "stddev_pop_expression",
+  "kind": "metric",
+  "sql": "STDDEV_POP(orders.sales_amount * 2)",
+  "dax": "IF(COUNTX('ORDERS', 'ORDERS'[SALES_AMOUNT] * 2) > 0, STDEVX.P('ORDERS', 'ORDERS'[SALES_AMOUNT] * 2))"
+ },
+ {
+  "id": "stddev_samp_alias",
+  "kind": "metric",
+  "sql": "STDDEV_SAMP(orders.sales_amount)",
+  "dax": "IF(COUNTA('ORDERS'[SALES_AMOUNT]) > 1, STDEV.S('ORDERS'[SALES_AMOUNT]))"
+ },
+ {
+  "id": "stddev_sample_column",
+  "kind": "metric",
+  "sql": "STDDEV(orders.sales_amount)",
+  "dax": "IF(COUNTA('ORDERS'[SALES_AMOUNT]) > 1, STDEV.S('ORDERS'[SALES_AMOUNT]))"
+ },
+ {
+  "id": "sum_minus_sum",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount) - SUM(orders.discount_amount)",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT]) - SUM('ORDERS'[DISCOUNT_AMOUNT])"
+ },
+ {
+  "id": "sum_of_bare_column_is_unaffected",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount)",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "sum_of_expression_becomes_sumx",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount * (1 - orders.discount_amount))",
+  "dax": "SUMX('ORDERS', 'ORDERS'[SALES_AMOUNT] * (1 - 'ORDERS'[DISCOUNT_AMOUNT]))"
+ },
+ {
+  "id": "sum_plus_sum",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount) + SUM(orders.profit_amount)",
+  "dax": "SUM('ORDERS'[PROFIT_AMOUNT]) + SUM('ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "sum_qualified",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount)",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "sum_times_literal",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount) * 100",
+  "dax": "100 * SUM('ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "sum_unqualified",
+  "kind": "metric",
+  "sql": "SUM(sales_amount)",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT])"
+ },
+ {
+  "id": "timestamp_literal_in_predicate",
+  "kind": "metric",
+  "sql": "COUNT_IF(orders.order_date >= '2024-01-01 10:30:00'::TIMESTAMP)",
+  "dax": "CALCULATE(COUNTROWS('ORDERS'), KEEPFILTERS('ORDERS'[ORDER_DATE] >= (DATE(2024, 1, 1) + TIME(10, 30, 0))))"
+ },
+ {
+  "id": "var_pop_column",
+  "kind": "metric",
+  "sql": "VAR_POP(orders.profit_amount)",
+  "dax": "IF(COUNTA('ORDERS'[PROFIT_AMOUNT]) > 0, VAR.P('ORDERS'[PROFIT_AMOUNT]))"
+ },
+ {
+  "id": "var_samp_alias",
+  "kind": "metric",
+  "sql": "VAR_SAMP(orders.profit_amount)",
+  "dax": "IF(COUNTA('ORDERS'[PROFIT_AMOUNT]) > 1, VAR.S('ORDERS'[PROFIT_AMOUNT]))"
+ },
+ {
+  "id": "variance_sample_column",
+  "kind": "metric",
+  "sql": "VARIANCE(orders.profit_amount)",
+  "dax": "IF(COUNTA('ORDERS'[PROFIT_AMOUNT]) > 1, VAR.S('ORDERS'[PROFIT_AMOUNT]))"
+ },
+ {
+  "id": "window_centred_rows",
+  "kind": "metric",
+  "sql": "AVG(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date ORDER BY orders.order_date ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[ORDER_DATE]), AVERAGEX(WINDOW(-1, REL, 1, REL, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE])), ORDERBY('ORDERS'[ORDER_DATE] ASC), LAST), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_count_following_rows",
+  "kind": "metric",
+  "sql": "COUNT(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date ORDER BY orders.order_date ROWS BETWEEN 1 FOLLOWING AND 3 FOLLOWING)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[ORDER_DATE]), COUNTX(WINDOW(1, REL, 3, REL, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE])), ORDERBY('ORDERS'[ORDER_DATE] ASC), LAST), [TOTAL_SALES]) + 0)"
+ },
+ {
+  "id": "window_cume_dist",
+  "kind": "metric",
+  "sql": "CUME_DIST() OVER (PARTITION BY EXCLUDING orders.region ORDER BY orders.total_sales)\n",
+  "dax": "VAR __n1 = COUNTROWS(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION]))) RETURN IF(ISINSCOPE('ORDERS'[REGION]), DIVIDE(__n1 - RANK(SKIP, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), ORDERBY([TOTAL_SALES] DESC), FIRST) + 1, __n1))"
+ },
+ {
+  "id": "window_cumulative_sum",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] <= __cur1)), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_dense_rank",
+  "kind": "metric",
+  "sql": "DENSE_RANK() OVER (PARTITION BY EXCLUDING orders.region ORDER BY orders.total_sales)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[REGION]), RANK(DENSE, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), ORDERBY([TOTAL_SALES] ASC), LAST))"
+ },
+ {
+  "id": "window_descending_trailing_range",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date ORDER BY orders.order_date DESC RANGE BETWEEN INTERVAL '7 days' PRECEDING AND CURRENT ROW)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] <= __cur1 + 7 && 'ORDERS'[ORDER_DATE] >= __cur1)), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_first_value",
+  "kind": "metric",
+  "sql": "FIRST_VALUE(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date ORDER BY orders.order_date)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(INDEX(1, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE])), ORDERBY('ORDERS'[ORDER_DATE] ASC), LAST), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_following_range",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date ORDER BY orders.order_date RANGE BETWEEN CURRENT ROW AND INTERVAL '1 month' FOLLOWING)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] >= __cur1 && 'ORDERS'[ORDER_DATE] <= EDATE(__cur1, 1))), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_grand_max",
+  "kind": "metric",
+  "sql": "MAX(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.region)",
+  "dax": "IF(ISINSCOPE('ORDERS'[REGION]), MAXX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_lag",
+  "kind": "metric",
+  "sql": "orders.total_profit - LAG(orders.total_profit) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n)\n",
+  "dax": "[TOTAL_PROFIT] - (VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) VAR __rows1 = TOPN(1, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] < __cur1)), 'ORDERS'[ORDER_DATE], DESC) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]) && COUNTROWS(__rows1) = 1, SUMX(TOPN(1, __rows1, 'ORDERS'[ORDER_DATE], ASC), [TOTAL_PROFIT])))"
+ },
+ {
+  "id": "window_last_value",
+  "kind": "metric",
+  "sql": "LAST_VALUE(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date ORDER BY orders.order_date ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(INDEX(-1, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE])), ORDERBY('ORDERS'[ORDER_DATE] ASC), LAST), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_lead",
+  "kind": "metric",
+  "sql": "LEAD(orders.total_profit, 2) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) VAR __rows1 = TOPN(2, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] > __cur1)), 'ORDERS'[ORDER_DATE], ASC) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]) && COUNTROWS(__rows1) = 2, SUMX(TOPN(1, __rows1, 'ORDERS'[ORDER_DATE], DESC), [TOTAL_PROFIT]))"
+ },
+ {
+  "id": "window_max_over_an_expression",
+  "kind": "metric",
+  "sql": "MAX(orders.sales_amount * 2) OVER (PARTITION BY EXCLUDING orders.region)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[REGION]), MAXX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), CALCULATE(MAXX('ORDERS', 'ORDERS'[SALES_AMOUNT] * 2))))"
+ },
+ {
+  "id": "window_min_over_a_column_trailing",
+  "kind": "metric",
+  "sql": "MIN(orders.sales_amount) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n  RANGE BETWEEN INTERVAL '3 months' PRECEDING AND CURRENT ROW\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), MINX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] >= EDATE(__cur1, -3) && 'ORDERS'[ORDER_DATE] <= __cur1)), CALCULATE(MIN('ORDERS'[SALES_AMOUNT]))))"
+ },
+ {
+  "id": "window_moving_average",
+  "kind": "metric",
+  "sql": "AVG(orders.total_sales) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n  ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), AVERAGEX(TOPN(7, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] <= __cur1)), 'ORDERS'[ORDER_DATE], DESC), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_percent_rank",
+  "kind": "metric",
+  "sql": "PERCENT_RANK() OVER (PARTITION BY EXCLUDING orders.region ORDER BY orders.total_sales)\n",
+  "dax": "VAR __n1 = COUNTROWS(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION]))) RETURN IF(ISINSCOPE('ORDERS'[REGION]), IF(__n1 = 1, 0, DIVIDE(RANK(SKIP, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), ORDERBY([TOTAL_SALES] ASC), LAST) - 1, __n1 - 1)))"
+ },
+ {
+  "id": "window_rank_by_metric",
+  "kind": "metric",
+  "sql": "RANK() OVER (PARTITION BY EXCLUDING orders.region ORDER BY orders.total_sales DESC)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[REGION]), RANK(SKIP, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), ORDERBY([TOTAL_SALES] DESC), FIRST))"
+ },
+ {
+  "id": "window_rank_two_keys",
+  "kind": "metric",
+  "sql": "RANK() OVER (PARTITION BY EXCLUDING orders.order_date, orders.region ORDER BY orders.region, orders.order_date)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[ORDER_DATE]) && ISINSCOPE('ORDERS'[REGION]), RANK(SKIP, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE], 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[REGION])), ORDERBY('ORDERS'[REGION] ASC, 'ORDERS'[ORDER_DATE] ASC), LAST))"
+ },
+ {
+  "id": "window_ratio_to_report",
+  "kind": "metric",
+  "sql": "RATIO_TO_REPORT(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.region)",
+  "dax": "IF(ISINSCOPE('ORDERS'[REGION]), DIVIDE([TOTAL_SALES], SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), [TOTAL_SALES])))"
+ },
+ {
+  "id": "window_reverse_cumulative",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date DESC\n  ROWS BETWEEN CURRENT ROW AND UNBOUNDED FOLLOWING\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] <= __cur1)), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_row_number",
+  "kind": "metric",
+  "sql": "ROW_NUMBER() OVER (PARTITION BY EXCLUDING orders.region ORDER BY orders.total_sales DESC, orders.region DESC)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[REGION]), ROWNUMBER(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[REGION])), ORDERBY([TOTAL_SALES] DESC, 'ORDERS'[REGION] DESC), FIRST))"
+ },
+ {
+  "id": "window_rows_over_two_keys",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (PARTITION BY EXCLUDING orders.order_date, orders.region ORDER BY orders.region, orders.order_date ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)\n",
+  "dax": "IF(ISINSCOPE('ORDERS'[ORDER_DATE]) && ISINSCOPE('ORDERS'[REGION]), SUMX(WINDOW(-2, REL, 0, REL, CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE], 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[REGION])), ORDERBY('ORDERS'[REGION] ASC, 'ORDERS'[ORDER_DATE] ASC), LAST), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_sum_over_a_column",
+  "kind": "metric",
+  "sql": "SUM(orders.sales_amount) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] <= __cur1)), CALCULATE(SUM('ORDERS'[SALES_AMOUNT]))))"
+ },
+ {
+  "id": "window_trailing_three_months",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (\n  PARTITION BY EXCLUDING orders.order_date, orders.region\n  ORDER BY orders.order_date\n  RANGE BETWEEN INTERVAL '3 months' PRECEDING AND CURRENT ROW\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]) && ISINSCOPE('ORDERS'[REGION]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE], 'ORDERS'[REGION]), ALLSELECTED('ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[REGION]), KEEPFILTERS('ORDERS'[ORDER_DATE] >= EDATE(__cur1, -3) && 'ORDERS'[ORDER_DATE] <= __cur1)), [TOTAL_SALES]))"
+ },
+ {
+  "id": "window_year_to_date",
+  "kind": "metric",
+  "sql": "SUM(orders.total_sales) OVER (\n  PARTITION BY EXCLUDING orders.order_date\n  ORDER BY orders.order_date\n  ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n)\n",
+  "dax": "VAR __cur1 = MAX('ORDERS'[ORDER_DATE]) RETURN IF(ISINSCOPE('ORDERS'[ORDER_DATE]), SUMX(CALCULATETABLE(SUMMARIZE('ORDERS', 'ORDERS'[ORDER_DATE]), ALLSELECTED('ORDERS'[ORDER_DATE]), KEEPFILTERS('ORDERS'[ORDER_DATE] <= __cur1)), [TOTAL_SALES]))"
+ },
+ {
+  "id": "zeroifnull_unwrapped",
+  "kind": "metric",
+  "sql": "ZEROIFNULL(SUM(orders.sales_amount))",
+  "dax": "SUM('ORDERS'[SALES_AMOUNT]) + 0"
+ }
+]

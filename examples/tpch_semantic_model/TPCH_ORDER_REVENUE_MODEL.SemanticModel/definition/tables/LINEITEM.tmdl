@@ -1,0 +1,86 @@
+/// One row per line item on an order.
+table LINEITEM
+	lineageTag: c9b48331-ce0d-5546-80f3-77940af5b790
+
+	column L_ORDERKEY
+		dataType: int64
+		lineageTag: 13bce417-9ebb-5d76-90fd-7c78f7b50eb0
+		summarizeBy: none
+		sourceColumn: L_ORDERKEY
+
+	column L_LINENUMBER
+		dataType: int64
+		lineageTag: b7a6ff4a-642d-57c0-9409-5045fa13dcb3
+		summarizeBy: none
+		sourceColumn: L_LINENUMBER
+
+	column L_QUANTITY
+		dataType: decimal
+		lineageTag: f82a7f8e-5626-5e64-9cd4-e3c3935177a3
+		summarizeBy: none
+		sourceColumn: L_QUANTITY
+
+	column L_EXTENDEDPRICE
+		dataType: decimal
+		lineageTag: 176161ba-0a68-55fe-8cd8-0b30a518036b
+		summarizeBy: none
+		sourceColumn: L_EXTENDEDPRICE
+
+	column L_DISCOUNT
+		dataType: decimal
+		lineageTag: f2f86d8e-b419-5fc0-9eca-5a1b60a12a48
+		summarizeBy: none
+		sourceColumn: L_DISCOUNT
+
+	column L_SHIPMODE
+		dataType: string
+		lineageTag: e6a56146-c437-5397-956d-1764defebe6e
+		summarizeBy: none
+		sourceColumn: L_SHIPMODE
+
+	column L_RETURNFLAG
+		dataType: string
+		lineageTag: 058723aa-a20c-5ab4-b3e8-d59ec881ece2
+		summarizeBy: none
+		sourceColumn: L_RETURNFLAG
+
+	column L_SHIPDATE
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 586e9cf8-cc78-5f59-94a1-3b824b3e3ef0
+		summarizeBy: none
+		sourceColumn: L_SHIPDATE
+
+	/// computed by pbipgen: pushes a DAX-level multiplication into native SQL to avoid a confirmed Fabric DirectQuery SQL-fold defect -- see docs/known-limitations.md#multiplication-operand-order-2019
+	column _PBI_EXPR_c4da6797adb5
+		dataType: decimal
+		isHidden
+		isAvailableInMDX: false
+		lineageTag: e0e44431-5852-58ad-908c-9d7fe789ea26
+		summarizeBy: none
+		sourceColumn: _PBI_EXPR_c4da6797adb5
+
+	/// Total extended price across line items, before discount.
+	measure GROSS_REVENUE = SUM('LINEITEM'[L_EXTENDEDPRICE])
+		lineageTag: 56dbac55-7701-57b2-a96b-2dab30c3be48
+		formatString: #,0.00
+
+	/// Total revenue across line items, net of discount.
+	measure TOTAL_REVENUE = SUM('LINEITEM'[_PBI_EXPR_c4da6797adb5])
+		lineageTag: 33bc6978-bbd0-5e5c-a211-112cdac8b126
+		formatString: #,0.00
+
+	/// Net revenue as a percentage of gross revenue, derived from two metrics.
+	measure DISCOUNT_RATE_PCT = 100 * IF(ISBLANK([TOTAL_REVENUE]), BLANK(), DIVIDE([TOTAL_REVENUE], [GROSS_REVENUE], 0))
+		lineageTag: e0fec105-c04b-5bf3-94fe-ad2276039d40
+		formatString: #,0.00
+
+	partition LINEITEM = m
+		mode: directQuery
+		source =
+			let
+				Source = Snowflake.Databases("account.snowflakecomputing.com", "XSMALL", [Implementation="2.0"]),
+				Db = Source{[Name="SNOWFLAKE_SAMPLE_DATA"]}[Data],
+				Query = Value.NativeQuery(Db, "SELECT ""L_ORDERKEY"" AS ""L_ORDERKEY"",#(lf)       ""L_LINENUMBER"" AS ""L_LINENUMBER"",#(lf)       ""L_QUANTITY"" AS ""L_QUANTITY"",#(lf)       ""L_EXTENDEDPRICE"" AS ""L_EXTENDEDPRICE"",#(lf)       ""L_DISCOUNT"" AS ""L_DISCOUNT"",#(lf)       ""L_SHIPMODE"" AS ""L_SHIPMODE"",#(lf)       ""L_RETURNFLAG"" AS ""L_RETURNFLAG"",#(lf)       ""L_SHIPDATE"" AS ""L_SHIPDATE"",#(lf)       L_EXTENDEDPRICE * (1 - L_DISCOUNT) AS ""_PBI_EXPR_c4da6797adb5""#(lf)FROM ""SNOWFLAKE_SAMPLE_DATA"".""TPCH_SF1"".""LINEITEM"" AS ""LINEITEM""", null, [EnableFolding=true])
+			in
+				Query

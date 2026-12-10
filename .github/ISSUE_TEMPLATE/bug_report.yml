@@ -1,0 +1,44 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+name: Bug report
+description: Generated output is wrong, a refusal is wrong, or pbipgen crashes.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >
+        Never paste credentials, account identifiers or customer data. Redact names in DDL.
+  - type: input
+    id: version
+    attributes:
+      label: pbipgen version
+      description: Output of `pbipgen --version`.
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Where did you run it?
+      options: [CLI, Stored procedure, GitHub Action, Python API]
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Semantic view DDL (redacted) or an Ossie file, plus the exact command.
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics output
+      description: The PBIGEN### lines pbipgen printed, if any.
+      render: text
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true

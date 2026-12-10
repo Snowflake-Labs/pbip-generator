@@ -1,0 +1,63 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# SAR manifest (version 2). Deploy from this directory: `snow app setup`, then `snow app deploy`.
+# Before deploying, `uv run scripts/setup.py all` creates the roles, the database/schema named
+# below, the procedures, the egress integration, the grants and the secrets (see the README).
+# The deploy is declarative, so anything omitted here reverts to its default.
+version: 2
+name: PBIP_STUDIO
+database: PBIPGEN
+schema: EXPORTS
+query_warehouse: XSMALL
+label: PBIP Studio
+description: Download a semantic view as a Power BI Project, or publish it to Fabric.
+ignore:
+  - node_modules
+  - .next
+  - .git
+  - .env*
+  - test-results
+  - playwright-report
+  - tests
+install:
+  commands:
+    - [npm, ci]
+build:
+  commands:
+    - [npm, run, build]
+run:
+  command: [node, .next/standalone/server.js]
+# PBIPGEN_DATABASE / PBIPGEN_SCHEMA must match `database` / `schema` above and the names used by
+# sql/install.sql; the app reads the procedures from there.
+environment_variables:
+  - name: PBIPGEN_DATABASE
+    value: PBIPGEN
+  - name: PBIPGEN_SCHEMA
+    value: EXPORTS
+  - name: SNOWFLAKE_WAREHOUSE
+    value: XSMALL
+  # Entra app registration used for Fabric publishing. Not secret. Either fill these in, or
+  # leave them empty and create the FABRIC_TENANT_ID / FABRIC_CLIENT_ID secrets below.
+  # Both IDs are required for service-principal AND device sign-in.
+  - name: PBIPGEN_TENANT_ID
+    value: ""
+  - name: PBIPGEN_CLIENT_ID
+    value: ""
+# Each secret `name` becomes the mount directory /secrets/<name>; the app reads these exact names
+# (FABRIC_TENANT_ID, FABRIC_CLIENT_ID, FABRIC_SP, SESSION_KEY), so do not rename them.
+# Secrets mount only when the service starts: after changing one, redeploy.
+secrets:
+  # Entra tenant and app (client) IDs, used when the env vars above are empty.
+  - name: FABRIC_TENANT_ID
+    secret: PBIPGEN.EXPORTS.FABRIC_TENANT_ID
+  - name: FABRIC_CLIENT_ID
+    secret: PBIPGEN.EXPORTS.FABRIC_CLIENT_ID
+  # Entra client secret (service-principal publishing).
+  - name: FABRIC_SP
+    secret: PBIPGEN.EXPORTS.FABRIC_SP
+  # Random 32+ character string that seals session cookies (device sign-in).
+  - name: SESSION_KEY
+    secret: PBIPGEN.EXPORTS.SESSION_KEY
+external_access_integrations:
+  - PBIPGEN_FABRIC

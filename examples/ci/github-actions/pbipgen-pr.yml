@@ -1,0 +1,44 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copy to .github/workflows/ in the repository that holds your Power BI projects.
+#
+# On every pull request: regenerate each semantic view into pbip/ with --merge-into (your own
+# measures, roles and report pages survive), post `pbipgen diff` as a PR comment, and show every
+# PBIGEN diagnostic in code scanning. The job fails on an ERROR diagnostic -- a metric pbipgen
+# refused to translate -- so the PR shows it before anyone opens Power BI.
+#
+# Secrets: SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER and SNOWFLAKE_PRIVATE_KEY (a PEM key-pair key for a
+# user whose role can DESCRIBE the views). See the Snowflake key-pair authentication docs.
+name: pbipgen
+
+on:
+  pull_request:
+    paths: ["pbip/**", "pbipgen.yml", "views/**", ".github/workflows/pbipgen-pr.yml"]
+
+permissions:
+  contents: read
+  pull-requests: write    # the diff comment
+  security-events: write  # code scanning
+
+jobs:
+  pbipgen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # Pin a release tag (or a commit SHA) -- the tag is also the pbipgen version installed.
+      - uses: Snowflake-Labs/pbip-generator@v2.0.0
+        with:
+          semantic-views: |
+            ANALYTICS.SALES.ORDERS_SV
+            ANALYTICS.FINANCE.REVENUE_SV
+          config: pbipgen.yml
+          output-dir: pbip
+          storage-mode: composite
+          warehouse: REPORTING_WH
+          fail-on: error
+          snowflake-account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          snowflake-user: ${{ secrets.SNOWFLAKE_USER }}
+          snowflake-private-key: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+          snowflake-role: REPORTING_RO

@@ -1,0 +1,41 @@
+-- Copyright 2026 Snowflake Inc.
+-- SPDX-License-Identifier: Apache-2.0
+-- Snowflake Semantic View equivalent of examples/tpch_semantic_model.yaml.
+-- Run this in the database and schema where TPCH_ORDER_REVENUE_MODEL should be created.
+
+CREATE OR REPLACE SEMANTIC VIEW TPCH_ORDER_REVENUE_MODEL
+    TABLES (
+        LINEITEM AS SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.LINEITEM
+            PRIMARY KEY (L_ORDERKEY, L_LINENUMBER),
+        ORDERS AS SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.ORDERS
+            PRIMARY KEY (O_ORDERKEY)
+    )
+    RELATIONSHIPS (
+        LINEITEM_TO_ORDERS AS LINEITEM (L_ORDERKEY) REFERENCES ORDERS
+    )
+    FACTS (
+        LINEITEM.L_ORDERKEY AS LINEITEM.L_ORDERKEY,
+        LINEITEM.L_LINENUMBER AS LINEITEM.L_LINENUMBER,
+        LINEITEM.L_QUANTITY AS LINEITEM.L_QUANTITY,
+        LINEITEM.L_EXTENDEDPRICE AS LINEITEM.L_EXTENDEDPRICE,
+        LINEITEM.L_DISCOUNT AS LINEITEM.L_DISCOUNT
+    )
+    DIMENSIONS (
+        LINEITEM.L_SHIPMODE AS LINEITEM.L_SHIPMODE,
+        LINEITEM.L_RETURNFLAG AS LINEITEM.L_RETURNFLAG,
+        LINEITEM.L_SHIPDATE AS LINEITEM.L_SHIPDATE,
+        ORDERS.O_ORDERKEY AS ORDERS.O_ORDERKEY,
+        ORDERS.O_ORDERDATE AS ORDERS.O_ORDERDATE,
+        ORDERS.O_ORDERSTATUS AS ORDERS.O_ORDERSTATUS
+    )
+    METRICS (
+        LINEITEM.GROSS_REVENUE AS SUM(LINEITEM.L_EXTENDEDPRICE)
+            COMMENT = 'Total extended price across line items, before discount.',
+        LINEITEM.TOTAL_REVENUE AS
+            SUM(LINEITEM.L_EXTENDEDPRICE * (1 - LINEITEM.L_DISCOUNT))
+            COMMENT = 'Total revenue across line items, net of discount.',
+        DISCOUNT_RATE_PCT AS
+            DIV0NULL(LINEITEM.TOTAL_REVENUE, LINEITEM.GROSS_REVENUE) * 100
+            COMMENT = 'Net revenue as a percentage of gross revenue.'
+    )
+    COMMENT = 'TPC-H order-revenue example equivalent to examples/tpch_semantic_model.yaml.';

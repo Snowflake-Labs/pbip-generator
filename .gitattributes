@@ -1,0 +1,13 @@
+# Baseline: everything not pinned below is text, normalized to LF on checkout -- so a checkout
+# produced on this machine (core.autocrlf=true locally) and one produced by a Linux CI runner are
+# byte-identical, which matters because serialize/pbip.py's tests compare rendered output against
+# committed fixtures byte-for-byte (OPS-2).
+* text=auto eol=lf
+
+# Canonical PBIP/TMDL captures encode exact, deliberately mixed line-ending behaviour (see
+# tests/data/canonical/PINS.md). Never let git normalize them.
+tests/data/canonical/** -text whitespace=cr-at-eol
+
+# Committed example PBIP/TMDL projects are byte-for-byte compared against generator output
+# (LF-only) in tests/unit/test_examples.py. Never let git normalize them either.
+examples/** -text

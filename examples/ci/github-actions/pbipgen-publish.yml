@@ -1,0 +1,56 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Copy to .github/workflows/. When a reviewed change to pbip/ lands on main, publish each model to
+# the Fabric workspace, bind it to the workspace's Snowflake connection and refresh it, then commit
+# the publish record (.pbipgen/published.json) so the next publish knows what pbipgen sent.
+#
+# The service principal needs Member (or Admin) on the workspace, and the tenant must allow service
+# principals to use the Fabric APIs.
+name: pbipgen-publish
+
+on:
+  push:
+    branches: [main]
+    paths: ["pbip/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pbipgen-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: fabric
+    steps:
+      - uses: actions/checkout@v4
+      - uses: Snowflake-Labs/pbip-generator@v2.0.0
+        with:
+          semantic-views: |
+            ANALYTICS.SALES.ORDERS_SV
+          config: pbipgen.yml
+          warehouse: REPORTING_WH
+          comment: "false"
+          sarif: "false"
+          publish: "true"
+          workspace: Sales Analytics
+          refresh: "true"
+          snowflake-account: ${{ secrets.SNOWFLAKE_ACCOUNT }}
+          snowflake-user: ${{ secrets.SNOWFLAKE_USER }}
+          snowflake-private-key: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
+          fabric-tenant-id: ${{ secrets.FABRIC_TENANT_ID }}
+          fabric-client-id: ${{ secrets.FABRIC_CLIENT_ID }}
+          fabric-client-secret: ${{ secrets.FABRIC_CLIENT_SECRET }}
+      - name: commit the publish record
+        run: |
+          [ -z "$(git status --porcelain -- pbip)" ] && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pbip
+          git commit -m "pbipgen: record what was published [skip ci]"
+          git push

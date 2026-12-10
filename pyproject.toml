@@ -1,0 +1,169 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pbipgen"
+version = "2.0.0"
+description = "Export a Power BI project (PBIP/TMDL) from a Snowflake Semantic View or an Apache OSSIE model"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+readme = "README.md"
+authors = [{ name = "Snowflake Inc." }]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Database",
+    "Topic :: Software Development :: Code Generators",
+]
+
+# Exactly two runtime dependencies, both verified present in the Snowflake Anaconda channel
+# for runtimes 3.8-3.14 -- this package must run inside a Snowflake Python stored procedure,
+# where every import has to resolve from that channel. Adding a dependency here is a design
+# decision, not a convenience. The sqlglot ceiling exists because DIV0 desugaring is
+# version-sensitive (see pbipgen/translate/dax.py).
+dependencies = [
+    "sqlglot>=27,<31",
+    "pyyaml>=6,<7",
+]
+
+[project.urls]
+Homepage = "https://github.com/Snowflake-Labs/pbip-generator"
+Changelog = "https://github.com/Snowflake-Labs/pbip-generator/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Snowflake-Labs/pbip-generator/issues"
+
+[project.optional-dependencies]
+# `describe`/`generate` open a Snowpark session; `validate`, `diff` and `publish` never do.
+snowflake = [
+    "snowflake-connector-python>=3.10",
+    "snowflake-snowpark-python>=1.20",
+]
+dev = [
+    "pytest>=8",
+    "pytest-subtests",
+    "pytest-xdist",
+    "pytest-randomly",
+    "pytest-cov",
+    "mypy>=1.10",
+    "ruff>=0.5",
+    "types-PyYAML",
+    "snowflake-connector-python>=3.10",
+    "snowflake-snowpark-python>=1.20",
+    # >=4.18 for the `referencing`-based Registry API used by tests/unit/test_pbir_schema.py to
+    # validate PBIR output offline against tests/data/schemas/. Dev-only: never a runtime
+    # dependency, per the two-package cap on `dependencies` above.
+    "jsonschema>=4.18",
+    "hypothesis>=6.100",
+]
+
+[project.scripts]
+pbipgen = "pbipgen.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pbipgen*"]
+
+[tool.setuptools.package-data]
+pbipgen = [
+    "config.schema.json",
+    "translate/dq_capabilities.json",
+    "sync/reverse/examples.json",
+    "adapters/ossie/schema/*.json",
+    "adapters/ossie/schema/PROVENANCE.md",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# Live and XMLA tiers are opt-in: the default run must stay offline and hermetic. `te3` is
+# deliberately not excluded here -- it has its own `skipif` in test_te_cli.py so it *runs* on any
+# machine that happens to have the `te` CLI on PATH, rather than always requiring `-m te3`.
+addopts = "-m 'not snowflake and not pbi_xmla' --strict-markers"
+markers = [
+    # The connection is a `snow` CLI profile, selected by PBIPGEN_LIVE_CONNECTION -- *not* a
+    # credential from `.env`; see .env.example's header for why that trips people up.
+    "snowflake: requires a live Snowflake connection (a `snow` CLI profile)",
+    "te3: requires the Tabular Editor 3 CLI (`te`) on PATH",
+    "pbi_xmla: requires a Fabric/Power BI Premium workspace with XMLA read-write",
+    "sync_live: live bidirectional-sync suite (tests/integration/sync); run with -m sync_live",
+    "features: live per-feature suite (tests/integration/features); run with -m features",
+    "feature(n): the sync feature number (1-35) a live check covers; drives the coverage table",
+]
+filterwarnings = [
+    "error",
+    # pyOpenSSL's vendored X509 shim inside snowflake-connector's vendored urllib3, triggered
+    # while opening a live TLS connection. Not our code, not fixable from here, and it fires on
+    # every live connection attempt -- letting it become a test-ending error would make the
+    # snowflake-marked tier permanently unrunnable rather than skip cleanly on a real outage.
+    "ignore:X509.get_subject is deprecated:DeprecationWarning",
+]
+xfail_strict = true
+# The opt-in tiers use two different mechanisms, not one: see TEST-2 in docs/CODE_REVIEW.md.
+
+# Gating, and on *branches* (TEST-3). ossie's converter config makes the argument and it applies
+# verbatim here: an unexercised branch is an unproven warning. In a diagnostics-not-exceptions
+# codebase nearly every `if` guards a refusal, so line coverage alone would report a
+# `Severity.ERROR` path as covered while nothing had ever taken it.
+[tool.coverage.run]
+source = ["pbipgen"]
+branch = true
+
+[tool.coverage.report]
+# Baseline measured 2026-09-12: 94.12% branch coverage, with the `snowflake`, `pbi_xmla` and `te3`
+# tiers excluded -- exactly how the CI `check` job runs, since a runner has no `te` on PATH and
+# `te3` self-skips there. The floor is that baseline minus one whole point,
+# deliberately not a round aspiration: a gate that fails for reasons unrelated to the change under
+# review is a gate people learn to lower. Raise it when the real number moves, not before.
+fail_under = 95
+show_missing = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "if __name__ == \"__main__\":",
+]
+
+[tool.mypy]
+strict = true
+python_version = "3.11"
+files = [
+    "pbipgen",
+    "tools",
+    "tests/fixtures",
+    "tests/env.py",
+    "tests/conftest.py",
+    "tests/oracle",
+]
+explicit_package_bases = true
+mypy_path = "."
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "S", "RUF", "TID251"]
+# UP042 would turn these `(str, Enum)` classes into StrEnum, which changes str() and format() output
+# and so the generated TMDL; keep the explicit mixin.
+ignore = ["UP042"]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# Backstop for the non-determinism rule enforced by test_no_ambient_nondeterminism.py:
+# genctx.py is the only file allowed to reach for a fresh uuid or the wall clock.
+"uuid".msg = "Only pbipgen/genctx.py may import uuid. Thread a GenerationContext instead."
+"datetime".msg = "Only pbipgen/genctx.py may import datetime. Thread a GenerationContext instead."
+"random".msg = "Non-deterministic. Thread a GenerationContext instead."
+"time".msg = "Non-deterministic. Thread a GenerationContext instead."
+
+[tool.ruff.lint.per-file-ignores]
+# genctx.py is the one sanctioned source of non-determinism (see test_no_ambient_nondeterminism).
+"pbipgen/genctx.py" = ["S311", "TID251"]
+# Tests assert on internals and use asserts by definition.
+"tests/**" = ["S101", "S105", "S106", "E501", "TID251"]
+"tools/**" = ["S101"]
+# diagnose.py compares Snowflake timestamps (when a secret changed vs when the service started);
+# it is a standalone checker, not generation, so the determinism ban does not apply.
+"skills/pbipgen/scripts/diagnose.py" = ["TID251"]

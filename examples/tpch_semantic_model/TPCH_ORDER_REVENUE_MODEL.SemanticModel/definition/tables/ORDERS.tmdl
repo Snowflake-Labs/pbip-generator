@@ -1,0 +1,32 @@
+/// One row per customer order.
+table ORDERS
+	lineageTag: fb4063cc-8509-5a82-999c-68ee3046d73b
+
+	column O_ORDERKEY
+		dataType: int64
+		lineageTag: 545caa86-00f3-5ea6-84f1-5730302144a0
+		summarizeBy: none
+		sourceColumn: O_ORDERKEY
+
+	column O_ORDERDATE
+		dataType: dateTime
+		formatString: yyyy-MM-dd
+		lineageTag: 46187cff-6af4-5f38-97f8-21407a52049f
+		summarizeBy: none
+		sourceColumn: O_ORDERDATE
+
+	column O_ORDERSTATUS
+		dataType: string
+		lineageTag: 5f891ffc-788f-5c23-a168-42302de364d5
+		summarizeBy: none
+		sourceColumn: O_ORDERSTATUS
+
+	partition ORDERS = m
+		mode: directQuery
+		source =
+			let
+				Source = Snowflake.Databases("account.snowflakecomputing.com", "XSMALL", [Implementation="2.0"]),
+				Db = Source{[Name="SNOWFLAKE_SAMPLE_DATA"]}[Data],
+				Query = Value.NativeQuery(Db, "SELECT O_ORDERKEY AS ""O_ORDERKEY"",#(lf)       O_ORDERDATE AS ""O_ORDERDATE"",#(lf)       O_ORDERSTATUS AS ""O_ORDERSTATUS""#(lf)FROM ""SNOWFLAKE_SAMPLE_DATA"".""TPCH_SF1"".""ORDERS"" AS ""ORDERS""", null, [EnableFolding=true])
+			in
+				Query

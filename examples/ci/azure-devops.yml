@@ -1,0 +1,73 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+#
+# Azure Pipelines: regenerate the Power BI projects on every PR into main and publish the
+# diagnostics as SARIF (shown by the "SARIF SAST Scans Tab" extension). The variable group
+# `snowflake` holds SNOWFLAKE_ACCOUNT, SNOWFLAKE_USER and the secret SNOWFLAKE_PRIVATE_KEY (PEM).
+trigger: none
+pr:
+  branches:
+    include: [main]
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: snowflake
+  - name: views
+    value: ANALYTICS.SALES.ORDERS_SV ANALYTICS.FINANCE.REVENUE_SV
+
+steps:
+  - checkout: self
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: "3.12"
+  - script: pip install "pbipgen[snowflake]==2.0.0"
+    displayName: install pbipgen
+
+  - script: |
+      set -euo pipefail
+      home="$(Agent.TempDirectory)/snowflake"
+      mkdir -p "$home"; umask 077
+      printf '%s\n' "$SNOWFLAKE_PRIVATE_KEY" > "$home/key.p8"
+      cat > "$home/connections.toml" <<TOML
+      [pbipgen]
+      account = "$SNOWFLAKE_ACCOUNT"
+      user = "$SNOWFLAKE_USER"
+      authenticator = "SNOWFLAKE_JWT"
+      private_key_file = "$home/key.p8"
+      TOML
+      echo "##vso[task.setvariable variable=SNOWFLAKE_HOME]$home"
+    displayName: snowflake connection
+    env:
+      SNOWFLAKE_ACCOUNT: $(SNOWFLAKE_ACCOUNT)
+      SNOWFLAKE_USER: $(SNOWFLAKE_USER)
+      SNOWFLAKE_PRIVATE_KEY: $(SNOWFLAKE_PRIVATE_KEY)
+
+  - script: |
+      set -uo pipefail
+      mkdir -p "$(Build.ArtifactStagingDirectory)/CodeAnalysisLogs"
+      status=0
+      for view in $VIEWS; do
+        target="pbip/${view##*.}"
+        if [ -d "$target" ]; then dest=(--merge-into "$target"); else dest=(--output-dir "$target"); fi
+        cp -R "$target" "$(Agent.TempDirectory)/before-${view##*.}" 2>/dev/null \
+          || mkdir -p "$(Agent.TempDirectory)/before-${view##*.}"
+        pbipgen generate "$view" --connection pbipgen --warehouse REPORTING_WH --mode composite \
+          --config pbipgen.yml "${dest[@]}" --fail-on error \
+          --diagnostics-format sarif \
+          --diagnostics-output "$(Build.ArtifactStagingDirectory)/CodeAnalysisLogs/${view##*.}.sarif" \
+          > /dev/null || status=1
+        pbipgen diff "$(Agent.TempDirectory)/before-${view##*.}" "$target" || true
+      done
+      exit $status
+    displayName: generate and diff
+    env:
+      VIEWS: $(views)
+
+  # The SARIF SAST Scans Tab extension reads the CodeAnalysisLogs artifact.
+  - task: PublishBuildArtifacts@1
+    condition: always()
+    inputs:
+      PathtoPublish: $(Build.ArtifactStagingDirectory)/CodeAnalysisLogs
+      ArtifactName: CodeAnalysisLogs

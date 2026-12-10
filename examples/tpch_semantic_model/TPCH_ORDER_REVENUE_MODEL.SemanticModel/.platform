@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "TPCH_ORDER_REVENUE_MODEL"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "73d110db-952d-5501-b04f-4ccc42586e31"
+  }
+}

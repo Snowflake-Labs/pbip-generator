@@ -1,0 +1,90 @@
+# Local reference material kept out of the tracked history, and secrets.
+temp/
+.env
+.env.*
+!.env*.example
+.claude/
+.cortex/
+out/
+output/
+demo/
+# The private organisation-name denylist read by tests/unit/test_no_customer_data.py.
+tests/.denylist.local
+# More private wording patterns read by tools/make_public_tree.py.
+tests/.wording.local
+
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+*.log
+
+
+# Virtual environments
+.venv/
+venv/
+env/
+.venv-win/
+.venv2/
+
+
+# Tooling caches
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+htmlcov/
+.coverage
+.coverage.*
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Private / maintainer-only: live-suite, internal review notes and live-only tooling.
+# Kept on disk, never published.
+tests/integration/
+tests/live_session.py
+tests/unit/test_code_review_index.py
+tests/unit/test_inline_partition.py
+tests/unit/test_xmla_client.py
+tests/unit/test_run_all_tiers.py
+tests/unit/test_live_session.py
+STATUS.md
+docs/CODE_REVIEW.md
+docs/proposals/
+docs/live-testing-fabric.md
+tools/cleanup_datasets.py
+tools/reset_fabric_workspace.py
+tools/fabric_preflight.py
+tools/publish_and_test_all.py
+tools/engine_validate.py
+tools/run_all_tiers.py
+tools/probe_dq_folding.py
+tools/diagnose_variants.py
+
+# Quickstart screenshots with account/user details; re-capture redacted before publishing
+docs/quickstart/assets/[1-7]-*.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787559202937.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787559574510.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787561228804.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787566665575.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787560292939.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787561661361.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787563828991.png
+docs/quickstart/image/pbip-from-snowflake-semantic-view/1787564933734.png
+tests/unit/test_cleanup_datasets.py
+tests/unit/test_reset_fabric_workspace.py
+tests/unit/test_import_refresh_type_guard.py
+tests/unit/test_dq_capabilities.py
+
+# local demo tooling
+apps/snowsight-pbip/demo-studio/
+
+# Local Labs-readiness review output
+.labs-readiness/

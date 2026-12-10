@@ -1,0 +1,18 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# local dev secrets
+.env.local
+.env*.local
+
+# live e2e suite: session cookies, test-user password, run output
+e2e-live/.auth/
+e2e-live/.env.live
+.mfa-bypass-until
+snowflake-auth.json
+test-results-live/
+playwright-report-live/

@@ -1,0 +1,124 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+version: 0.3.0.dev0
+name: TPCH_ORDER_REVENUE_MODEL
+description: >
+  A small TPC-H-flavoured example semantic model over lineitem and orders, used to exercise
+  pbipgen's Apache OSSIE front end with a single-column-key star schema at SF1 scale.
+datasets:
+- name: LINEITEM
+  description: One row per line item on an order.
+  source: SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.LINEITEM
+  primary_key:
+  - L_ORDERKEY
+  - L_LINENUMBER
+  fields:
+  - name: L_ORDERKEY
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_ORDERKEY
+    datatype: Integer
+  - name: L_LINENUMBER
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_LINENUMBER
+    datatype: Integer
+  - name: L_QUANTITY
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_QUANTITY
+    datatype: Decimal
+  - name: L_EXTENDEDPRICE
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_EXTENDEDPRICE
+    datatype: Decimal
+  - name: L_DISCOUNT
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_DISCOUNT
+    datatype: Decimal
+  - name: L_SHIPMODE
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_SHIPMODE
+    datatype: String
+  - name: L_RETURNFLAG
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_RETURNFLAG
+    datatype: String
+  - name: L_SHIPDATE
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: L_SHIPDATE
+    datatype: Date
+    dimension:
+      is_time: true
+  metrics:
+  - name: GROSS_REVENUE
+    description: Total extended price across line items, before discount.
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: SUM(l_extendedprice)
+    datatype: Decimal
+  - name: TOTAL_REVENUE
+    description: Total revenue across line items, net of discount.
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: SUM(l_extendedprice * (1 - l_discount))
+    datatype: Decimal
+- name: ORDERS
+  description: One row per customer order.
+  source: SNOWFLAKE_SAMPLE_DATA.TPCH_SF1.ORDERS
+  primary_key:
+  - O_ORDERKEY
+  fields:
+  - name: O_ORDERKEY
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: O_ORDERKEY
+    datatype: Integer
+    dimension:
+      is_time: false
+  - name: O_ORDERDATE
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: O_ORDERDATE
+    datatype: Date
+    dimension:
+      is_time: true
+  - name: O_ORDERSTATUS
+    expression:
+      dialects:
+      - dialect: SNOWFLAKE
+        expression: O_ORDERSTATUS
+    datatype: String
+relationships:
+- name: LINEITEM_TO_ORDERS
+  from: LINEITEM
+  to: ORDERS
+  from_columns:
+  - L_ORDERKEY
+  to_columns:
+  - O_ORDERKEY
+metrics:
+- name: DISCOUNT_RATE_PCT
+  description: Net revenue as a percentage of gross revenue, derived from two metrics.
+  expression:
+    dialects:
+    - dialect: SNOWFLAKE
+      expression: DIV0NULL(AGG(lineitem.total_revenue), AGG(lineitem.gross_revenue)) * 100
+  datatype: Decimal

@@ -1,0 +1,28 @@
+pbip-generator (pbipgen)
+Copyright 2026 Snowflake Inc.
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes third-party material, redistributed under its original licence:
+
+1. Apache OSSIE schemas
+   Files:   pbipgen/adapters/ossie/schema/ossie-schema-0.3.0.dev0.json
+              (https://github.com/apache/ossie core-spec/ossie-schema.json,
+               commit 4366ddaeb96f95908c19254aef1eaa9a73ebdc46)
+            pbipgen/adapters/ossie/schema/ossie-schema-0.2.0.dev0.json
+              (https://github.com/apache/ossie core-spec/ossie-schema.json,
+               commit faa02810f7f07a3cb084ef383ec3bea48cc39ca9)
+   Licence: Apache License, Version 2.0
+   Copyright The Apache Software Foundation.
+   This product includes software developed at The Apache Software Foundation
+   (https://www.apache.org/).
+
+2. Microsoft Fabric report-definition JSON Schemas (test data only; not shipped in the wheel)
+   Files:   tests/data/schemas/fabric/**
+   Source:  https://github.com/microsoft/json-schemas,
+            commit d4753b87ef41d2ef8a0ce83c75c2f8e0147a1279
+   Licence: MIT License (full text in tests/data/schemas/LICENSE)
+   Copyright (c) Microsoft Corporation. All rights reserved.
+
+Power BI, Microsoft Fabric and Tabular Editor are trademarks of their respective owners. This
+project is not affiliated with or endorsed by Microsoft or Tabular Editor ApS.

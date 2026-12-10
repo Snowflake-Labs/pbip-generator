@@ -1,0 +1,24 @@
+# Copyright 2026 Snowflake Inc.
+# SPDX-License-Identifier: Apache-2.0
+name: Feature request
+description: A construct pbipgen refuses that you would like translated, or a new capability.
+labels: [enhancement]
+body:
+  - type: input
+    id: code
+    attributes:
+      label: Refusal code (if any)
+      description: For example PBIGEN016.
+  - type: textarea
+    id: construct
+    attributes:
+      label: The construct
+      description: The metric, fact or dimension expression (redacted), and what it means in Snowflake.
+      render: sql
+    validations:
+      required: true
+  - type: textarea
+    id: dax
+    attributes:
+      label: Proposed DAX (optional)
+      description: If you know an exact DAX equivalent, include it and how its NULL/blank semantics match.

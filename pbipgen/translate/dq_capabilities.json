@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "source": "tools/probe_dq_folding.py",
+  "statuses": {
+    "documented": "on Microsoft's DirectQuery simple-aggregate guidance; DirectQuery-safe",
+    "assumed": "a filter-argument scalar or CALCULATE modifier, expected to fold into WHERE or a join; DirectQuery-safe until probed",
+    "folds": "a live probe matched the AGG() oracle in DirectQuery; DirectQuery-safe",
+    "does_not_fold": "a live probe failed or mismatched in DirectQuery; Import-only",
+    "unverified": "not yet probed; Import-only"
+  },
+  "functions": {
+    "ABS": {
+      "status": "unverified"
+    },
+    "ALL": {
+      "status": "unverified"
+    },
+    "ALLSELECTED": {
+      "status": "unverified"
+    },
+    "AVERAGE": {
+      "status": "documented"
+    },
+    "AVERAGEX": {
+      "status": "documented"
+    },
+    "CALCULATE": {
+      "status": "documented"
+    },
+    "CALCULATETABLE": {
+      "status": "unverified"
+    },
+    "COALESCE": {
+      "status": "unverified"
+    },
+    "CONTAINSSTRING": {
+      "status": "unverified"
+    },
+    "CONTAINSSTRINGEXACT": {
+      "status": "unverified"
+    },
+    "COUNTA": {
+      "status": "documented"
+    },
+    "COUNTROWS": {
+      "status": "documented"
+    },
+    "COUNTX": {
+      "status": "unverified"
+    },
+    "DATE": {
+      "status": "assumed"
+    },
+    "DATEDIFF": {
+      "status": "unverified"
+    },
+    "DAY": {
+      "status": "unverified"
+    },
+    "DISTINCTCOUNTNOBLANK": {
+      "status": "documented"
+    },
+    "DIVIDE": {
+      "status": "documented"
+    },
+    "EARLIER": {
+      "status": "unverified"
+    },
+    "EDATE": {
+      "status": "unverified"
+    },
+    "EXACT": {
+      "status": "assumed"
+    },
+    "EXP": {
+      "status": "unverified"
+    },
+    "FALSE": {
+      "status": "assumed"
+    },
+    "FILTER": {
+      "status": "unverified"
+    },
+    "IF": {
+      "status": "unverified"
+    },
+    "INDEX": {
+      "status": "unverified"
+    },
+    "ISBLANK": {
+      "status": "assumed"
+    },
+    "ISEMPTY": {
+      "status": "unverified"
+    },
+    "ISINSCOPE": {
+      "status": "unverified"
+    },
+    "KEEPFILTERS": {
+      "status": "documented"
+    },
+    "LEFT": {
+      "status": "unverified"
+    },
+    "LEN": {
+      "status": "unverified"
+    },
+    "LN": {
+      "status": "unverified"
+    },
+    "LOWER": {
+      "status": "unverified"
+    },
+    "MAX": {
+      "status": "documented"
+    },
+    "MAXX": {
+      "status": "documented"
+    },
+    "MEDIAN": {
+      "status": "unverified"
+    },
+    "MEDIANX": {
+      "status": "unverified"
+    },
+    "MIN": {
+      "status": "documented"
+    },
+    "MINX": {
+      "status": "documented"
+    },
+    "MONTH": {
+      "status": "unverified"
+    },
+    "NOT": {
+      "status": "assumed"
+    },
+    "ORDERBY": {
+      "status": "unverified"
+    },
+    "PERCENTILE.INC": {
+      "status": "unverified"
+    },
+    "PERCENTILEX.INC": {
+      "status": "unverified"
+    },
+    "POWER": {
+      "status": "unverified"
+    },
+    "QUARTER": {
+      "status": "unverified"
+    },
+    "RANK": {
+      "status": "unverified"
+    },
+    "RELATED": {
+      "status": "unverified"
+    },
+    "RIGHT": {
+      "status": "unverified"
+    },
+    "ROUND": {
+      "status": "unverified"
+    },
+    "ROWNUMBER": {
+      "status": "unverified"
+    },
+    "SIGN": {
+      "status": "unverified"
+    },
+    "SQRT": {
+      "status": "unverified"
+    },
+    "STDEV.P": {
+      "status": "unverified"
+    },
+    "STDEV.S": {
+      "status": "unverified"
+    },
+    "STDEVX.P": {
+      "status": "unverified"
+    },
+    "STDEVX.S": {
+      "status": "unverified"
+    },
+    "SUM": {
+      "status": "documented"
+    },
+    "SUMMARIZE": {
+      "status": "unverified"
+    },
+    "SUMX": {
+      "status": "documented"
+    },
+    "SWITCH": {
+      "status": "unverified"
+    },
+    "TIME": {
+      "status": "assumed"
+    },
+    "TOPN": {
+      "status": "unverified"
+    },
+    "TRUE": {
+      "status": "assumed"
+    },
+    "TRUNC": {
+      "status": "unverified"
+    },
+    "UPPER": {
+      "status": "unverified"
+    },
+    "USERELATIONSHIP": {
+      "status": "assumed"
+    },
+    "VALUES": {
+      "status": "unverified"
+    },
+    "VAR.P": {
+      "status": "unverified"
+    },
+    "VAR.S": {
+      "status": "unverified"
+    },
+    "VARX.P": {
+      "status": "unverified"
+    },
+    "VARX.S": {
+      "status": "unverified"
+    },
+    "WINDOW": {
+      "status": "unverified"
+    },
+    "YEAR": {
+      "status": "unverified"
+    }
+  }
+}
