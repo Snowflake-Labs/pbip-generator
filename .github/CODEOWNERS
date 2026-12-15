@@ -1,2 +1,3 @@
-# Owners review every change; the maintainers team and the individual owners below are all requested.
-* @Snowflake-Labs/pbip-generator-maintainers @sfc-gh-aross @sfc-gh-jklahr
+# Both owners are requested on every change. List a team here only once it exists on GitHub
+# with write access to this repository; GitHub ignores an owner it cannot resolve.
+* @sfc-gh-aross @sfc-gh-jklahr

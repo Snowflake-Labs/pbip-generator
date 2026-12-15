@@ -28,7 +28,8 @@ jobs:
     timeout-minutes: 45
     environment: fabric
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # Pin a release tag (or a commit SHA) -- the tag is also the pbipgen version installed.
       - uses: Snowflake-Labs/pbip-generator@v2.0.0
         with:
           semantic-views: |
