@@ -90,6 +90,9 @@ uploads the diagnostics to code scanning, so a refused metric is annotated on th
     snowflake-private-key: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
 ```
 
+The tag is also the pbipgen version installed. For supply-chain safety, pin the release's commit
+SHA instead (`@<sha> # v2.0.0`), as this repository does for every action it uses.
+
 Snowflake auth is key-pair; for any other authenticator, pass a whole `connections.toml` as
 `snowflake-connections-toml`. `fixtures:` validates captured views and OSSIE files with no
 connection at all. Every input is listed in [`action.yml`](../action.yml). [`examples/ci/`](../examples/ci/)
